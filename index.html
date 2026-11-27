@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="mr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>पारंपरिक मराठी शाही डिजिटल लग्नपत्रिका | चि. राहुल आणि चि. सौ. कां. स्नेहा</title>
+  <meta name="description" content="सप्रेम नमस्कार विनंती विशेष, आमच्या येथे श्री कृपेकरून शुभविवाह सोहळा आयोजित केला आहे. आपली स्नेहपूर्ण उपस्थिती प्रार्थनीय आहे!" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-royal { font-family: 'Tiro Devanagari Marathi', serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .paithani-bg {
+      background-image:
+        radial-gradient(circle at 25% 25%, rgba(212, 175, 55, 0.09) 1.5px, transparent 1.5px),
+        radial-gradient(circle at 75% 75%, rgba(109, 11, 40, 0.05) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #FFF3B0 0%, #D4AF37 50%, #AA820A 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-royal-gold {
+      background: linear-gradient(135deg, #E8C758 0%, #D4AF37 50%, #B68F1C 100%);
+      color: #450518;
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.55);
+      transition: transform 0.18s ease;
+    }
+    .btn-royal-gold:active { transform: scale(0.97); }
+    .petals-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .petal {
+      position: absolute; top: -10%; width: 13px; height: 17px;
+      border-radius: 75% 0 75% 40%; opacity: 0.78;
+      animation: fallPetal linear infinite;
+    }
+    @keyframes fallPetal {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.8; }
+      50% { transform: translate3d(18px, 45vh, 0) rotate(180deg); }
+      100% { transform: translate3d(-15px, 105vh, 0) rotate(360deg); opacity: 0; }
+    }
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0) scale(0.985);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    @keyframes newWishSlideIn {
+      0% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.96); }
+      45% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.015); box-shadow: 0 0 22px 4px rgba(212, 175, 55, 0.48); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .new-wish-entry { animation: newWishSlideIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start py-0 sm:py-6 bg-[#24030D] text-[#450518]">
+
+  <!-- ==========================================================================
+       CLOUD CONFIGURATION: CLOUDINARY & FIREBASE REALTIME DATABASE REST API
+       ========================================================================== -->
+  <script>
+    const CLOUDINARY_UPLOAD_URL = "https://api.cloudinary.com/v1_1/iaivjboj/image/upload";
+    const CLOUDINARY_UPLOAD_PRESET = "mduo1uij";
+    const FIREBASE_REST_URL = "https://savali-gold-default-rtdb.firebaseio.com/wedding_patrika.json";
+
+    const WEDDING_THEMES = [
+  {
+    "id": "traditional-marathi",
+    "name": "१. पारंपरिक मराठी (पेशवाई पैठणी)",
+    "category": "royal",
+    "tagline": "शाही मरून व सोन्याची जर असलेली अस्सल पेशवाई थीम",
+    "outerBg": "#24030D",
+    "cardBg": "#FFF8EE",
+    "cardSurface": "#FFFDF9",
+    "heroGradFrom": "#7E0E30",
+    "heroGradVia": "#6D0B28",
+    "heroGradTo": "#420416",
+    "primary": "#6D0B28",
+    "primaryDark": "#450518",
+    "accent": "#D4AF37",
+    "accentLight": "#F3DF98",
+    "textMain": "#450518",
+    "textOnDark": "#FFF8EE",
+    "petalPrimary": "#F57C00",
+    "petalSecondary": "#D81B60"
+  },
+  {
+    "id": "royal-gold",
+    "name": "२. रॉयल गोल्ड (सुवर्ण महाल)",
+    "category": "royal",
+    "tagline": "भव्य सुवर्ण राजवाडा व शाही अंबर-सोनेरी रंगसंगती",
+    "outerBg": "#1C1303",
+    "cardBg": "#FFFDF5",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#5C4008",
+    "heroGradVia": "#3D2904",
+    "heroGradTo": "#211501",
+    "primary": "#4A3205",
+    "primaryDark": "#291B02",
+    "accent": "#E5B822",
+    "accentLight": "#FFF0AD",
+    "textMain": "#2E1F03",
+    "textOnDark": "#FFFDF5",
+    "petalPrimary": "#FFD700",
+    "petalSecondary": "#D97706"
+  },
+  {
+    "id": "modern-rose",
+    "name": "३. मॉडर्न थीम (रोझ गोल्ड एलिगन्स)",
+    "category": "royal",
+    "tagline": "आधुनिक व आकर्षक रोझ-गोल्ड आणि ब्लश पिंक डिझाइन",
+    "outerBg": "#2B1218",
+    "cardBg": "#FFF7F8",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#8A3046",
+    "heroGradVia": "#661E30",
+    "heroGradTo": "#3D0F1B",
+    "primary": "#752438",
+    "primaryDark": "#4A1220",
+    "accent": "#E2A396",
+    "accentLight": "#FFE4DE",
+    "textMain": "#4A1220",
+    "textOnDark": "#FFF7F8",
+    "petalPrimary": "#F472B6",
+    "petalSecondary": "#FB7185"
+  },
+  {
+    "id": "yeola-paithani",
+    "name": "४. पैठणी मोरपंखी (येवला सिल्क)",
+    "category": "royal",
+    "tagline": "मोरपंखी जांभळा व सोनेरी काठाची आकर्षक पैठणी थीम",
+    "outerBg": "#170626",
+    "cardBg": "#FCF8FF",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#5B168A",
+    "heroGradVia": "#3F0C63",
+    "heroGradTo": "#25053D",
+    "primary": "#480F70",
+    "primaryDark": "#2C0647",
+    "accent": "#E0B43A",
+    "accentLight": "#F9E6A2",
+    "textMain": "#2C0647",
+    "textOnDark": "#FCF8FF",
+    "petalPrimary": "#C084FC",
+    "petalSecondary": "#F59E0B"
+  },
+  {
+    "id": "shivkalin-gadkot",
+    "name": "५. शिवकालीन शाही (भगवा व सुवर्ण)",
+    "category": "royal",
+    "tagline": "मराठमोळा भगवा स्वाभिमान व गडकोट राजमुद्रा शैली",
+    "outerBg": "#260C02",
+    "cardBg": "#FFF9F2",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#9E3409",
+    "heroGradVia": "#752304",
+    "heroGradTo": "#451201",
+    "primary": "#802805",
+    "primaryDark": "#4A1502",
+    "accent": "#E5B232",
+    "accentLight": "#FDE7A5",
+    "textMain": "#421302",
+    "textOnDark": "#FFF9F2",
+    "petalPrimary": "#EA580C",
+    "petalSecondary": "#FACC15"
+  },
+  {
+    "id": "mangal-haldi",
+    "name": "६. मंगल हळदी-कुंकू (केशरी-लाल)",
+    "category": "royal",
+    "tagline": "पारंपरिक हळदी-कुंकू व झेंडूच्या फुलांची मंगलमय थीम",
+    "outerBg": "#290505",
+    "cardBg": "#FFFBEB",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#A81818",
+    "heroGradVia": "#7D0E0E",
+    "heroGradTo": "#4D0505",
+    "primary": "#8A1111",
+    "primaryDark": "#520606",
+    "accent": "#F5B700",
+    "accentLight": "#FEF08A",
+    "textMain": "#4D0505",
+    "textOnDark": "#FFFBEB",
+    "petalPrimary": "#F59E0B",
+    "petalSecondary": "#DC2626"
+  },
+  {
+    "id": "rajwada-emerald",
+    "name": "७. राजवाडा पाचू (शाही हिरवा व सोनेरी)",
+    "category": "royal",
+    "tagline": "हिरवा शालू व सोनेरी दागिन्यांची राजेशाही रंगसंगती",
+    "outerBg": "#031F14",
+    "cardBg": "#F7FCF9",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#0F6343",
+    "heroGradVia": "#09452E",
+    "heroGradTo": "#04291A",
+    "primary": "#0B4F35",
+    "primaryDark": "#052E1E",
+    "accent": "#D9B338",
+    "accentLight": "#F7E5A1",
+    "textMain": "#052E1E",
+    "textOnDark": "#F7FCF9",
+    "petalPrimary": "#10B981",
+    "petalSecondary": "#FBBF24"
+  },
+  {
+    "id": "minimal-pastel",
+    "name": "८. मिनिमल पेस्टल (कमळ गुलाबी)",
+    "category": "royal",
+    "tagline": "सुंदर, शांत आणि सौम्य कमळ-गुलाबी आधुनिक थीम",
+    "outerBg": "#24151B",
+    "cardBg": "#FFF9FB",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#7D4159",
+    "heroGradVia": "#5E2D40",
+    "heroGradTo": "#3B1826",
+    "primary": "#663247",
+    "primaryDark": "#421B2B",
+    "accent": "#D9A76A",
+    "accentLight": "#F5DFC1",
+    "textMain": "#3B1826",
+    "textOnDark": "#FFF9FB",
+    "petalPrimary": "#F9A8D4",
+    "petalSecondary": "#FDE047"
+  },
+  {
+    "id": "velvet-night",
+    "name": "९. मखमली निळा (रॉयल नेव्ही व गोल्ड)",
+    "category": "royal",
+    "tagline": "रात्रीच्या संगीत व रिसेप्शन सोहळ्यासाठी खास रॉयल ब्लू थीम",
+    "outerBg": "#050D24",
+    "cardBg": "#F7F9FF",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#17337A",
+    "heroGradVia": "#0E2254",
+    "heroGradTo": "#071233",
+    "primary": "#112863",
+    "primaryDark": "#081538",
+    "accent": "#E0B841",
+    "accentLight": "#F9E7A7",
+    "textMain": "#081538",
+    "textOnDark": "#F7F9FF",
+    "petalPrimary": "#60A5FA",
+    "petalSecondary": "#FBBF24"
+  },
+  {
+    "id": "temple-terracotta",
+    "name": "१०. मंदिर वारसा (टेराकोटा व चंदन)",
+    "category": "royal",
+    "tagline": "प्राचीन मंदिरांचे कोरीव काम व चंदनाचा पारंपरिक स्पर्श",
+    "outerBg": "#240E07",
+    "cardBg": "#FDF8F2",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#8C381D",
+    "heroGradVia": "#692611",
+    "heroGradTo": "#401407",
+    "primary": "#732A13",
+    "primaryDark": "#451607",
+    "accent": "#DBA93B",
+    "accentLight": "#F7E1AA",
+    "textMain": "#3D1306",
+    "textOnDark": "#FDF8F2",
+    "petalPrimary": "#F97316",
+    "petalSecondary": "#EAB308"
+  },
+  {
+    "id": "light-mogra-pearl",
+    "name": "११. लाईट मोगरा व मोती (Mogra Pearl Light)",
+    "category": "light",
+    "tagline": "शुभ्र मोगरा, मोत्यांची आभा आणि सोनेरी अक्षरांची प्रसन्न लाईट थीम",
+    "outerBg": "#F2ECE1",
+    "cardBg": "#FFFFFF",
+    "cardSurface": "#FFFDF7",
+    "heroGradFrom": "#FFFDF9",
+    "heroGradVia": "#FBF3E4",
+    "heroGradTo": "#F3E5AB",
+    "primary": "#8C6218",
+    "primaryDark": "#FFF9EC",
+    "accent": "#C59B27",
+    "accentLight": "#734F0E",
+    "textMain": "#4A330A",
+    "textOnDark": "#4A330A",
+    "petalPrimary": "#FACC15",
+    "petalSecondary": "#FDBA74",
+    "coupleBoxBg": "linear-gradient(135deg, #FFFDF5 0%, #F9EBB2 100%)",
+    "coupleNameColor": "#7A1C24",
+    "eventBoxPalette": [
+      "#FFFBEB",
+      "#FEF9C3",
+      "#FFF7ED",
+      "#FEF3C7"
+    ],
+    "footerGradFrom": "#FBF3E4",
+    "footerGradVia": "#F3E5AB",
+    "footerGradTo": "#E6D08A",
+    "footerTextColor": "#4A330A"
+  },
+  {
+    "id": "light-gulabi-pahat",
+    "name": "१२. लाईट गुलाबी पहाट (Blush Rose Light)",
+    "category": "light",
+    "tagline": "सौम्य बेबी पिंक, पांढरीशुभ्र फुले व रोझ-गोल्ड लाईट डिझाइन",
+    "outerBg": "#F9E6EC",
+    "cardBg": "#FFFFFF",
+    "cardSurface": "#FFF8FA",
+    "heroGradFrom": "#FFF7F9",
+    "heroGradVia": "#FCE4EC",
+    "heroGradTo": "#F8BBD0",
+    "primary": "#AD1457",
+    "primaryDark": "#FFF0F5",
+    "accent": "#D81B60",
+    "accentLight": "#880E4F",
+    "textMain": "#5C092B",
+    "textOnDark": "#5C092B",
+    "petalPrimary": "#F472B6",
+    "petalSecondary": "#FB7185",
+    "coupleBoxBg": "linear-gradient(135deg, #FFF5F8 0%, #F8BBD0 100%)",
+    "coupleNameColor": "#880E4F",
+    "eventBoxPalette": [
+      "#FFF1F2",
+      "#FCE7F3",
+      "#FDF2F8",
+      "#FFE4E6"
+    ],
+    "footerGradFrom": "#FCE4EC",
+    "footerGradVia": "#F8BBD0",
+    "footerGradTo": "#F48FB1",
+    "footerTextColor": "#5C092B"
+  },
+  {
+    "id": "light-pista-tulsi",
+    "name": "१३. लाईट पिस्ता-तुळस (Pastel Mint Light)",
+    "category": "light",
+    "tagline": "शांत आणि ताजेतवाने फिकट पिस्ता हिरवा व सोनेरी लाईट लूक",
+    "outerBg": "#E4F2EA",
+    "cardBg": "#FFFFFF",
+    "cardSurface": "#F7FCF9",
+    "heroGradFrom": "#F4FBF7",
+    "heroGradVia": "#E6F5EC",
+    "heroGradTo": "#C6EBD5",
+    "primary": "#156542",
+    "primaryDark": "#EFFAF3",
+    "accent": "#2E8B57",
+    "accentLight": "#0B462B",
+    "textMain": "#0D3B25",
+    "textOnDark": "#0D3B25",
+    "petalPrimary": "#34D399",
+    "petalSecondary": "#FBBF24",
+    "coupleBoxBg": "linear-gradient(135deg, #F2FBF6 0%, #C6EBD5 100%)",
+    "coupleNameColor": "#0A4D2E",
+    "eventBoxPalette": [
+      "#ECFDF5",
+      "#F0FDF4",
+      "#E6F4EA",
+      "#D1FAE5"
+    ],
+    "footerGradFrom": "#E6F5EC",
+    "footerGradVia": "#C6EBD5",
+    "footerGradTo": "#A7DFBF",
+    "footerTextColor": "#0D3B25"
+  },
+  {
+    "id": "light-chandan-keshar",
+    "name": "१४. लाईट चंदन-केशर (Sandalwood Peach Light)",
+    "category": "light",
+    "tagline": "चंदनाचा सुगंधी फिकट पीच-केशरी रंग व कुंकू-लाल ठळक अक्षरे",
+    "outerBg": "#F9EBE0",
+    "cardBg": "#FFFFFF",
+    "cardSurface": "#FFFBF7",
+    "heroGradFrom": "#FFF9F5",
+    "heroGradVia": "#FDE8D7",
+    "heroGradTo": "#F9CFAF",
+    "primary": "#B5381A",
+    "primaryDark": "#FFF5ED",
+    "accent": "#D9531E",
+    "accentLight": "#7D2009",
+    "textMain": "#541808",
+    "textOnDark": "#541808",
+    "petalPrimary": "#FB923C",
+    "petalSecondary": "#FACC15",
+    "coupleBoxBg": "linear-gradient(135deg, #FFF8F2 0%, #FAD4B6 100%)",
+    "coupleNameColor": "#9E1B1B",
+    "eventBoxPalette": [
+      "#FFF7ED",
+      "#FFEDD5",
+      "#FEF2F2",
+      "#FEF3C7"
+    ],
+    "footerGradFrom": "#FDE8D7",
+    "footerGradVia": "#F9CFAF",
+    "footerGradTo": "#F5B88E",
+    "footerTextColor": "#541808"
+  },
+  {
+    "id": "light-aboli-lavender",
+    "name": "१५. लाईट अबोली-लव्हेंडर (Soft Lavender Light)",
+    "category": "light",
+    "tagline": "मॉडर्न फिकट जांभळा (लव्हेंडर) व शाही सोनेरी बॉर्डरची लाईट थीम",
+    "outerBg": "#EDE7F6",
+    "cardBg": "#FFFFFF",
+    "cardSurface": "#FBF9FF",
+    "heroGradFrom": "#F9F6FF",
+    "heroGradVia": "#EDE7F6",
+    "heroGradTo": "#D1C4E9",
+    "primary": "#5E35B1",
+    "primaryDark": "#F5F0FF",
+    "accent": "#7E57C2",
+    "accentLight": "#311B92",
+    "textMain": "#291552",
+    "textOnDark": "#291552",
+    "petalPrimary": "#C084FC",
+    "petalSecondary": "#F472B6",
+    "coupleBoxBg": "linear-gradient(135deg, #F8F5FF 0%, #D1C4E9 100%)",
+    "coupleNameColor": "#4A148C",
+    "eventBoxPalette": [
+      "#F5F3FF",
+      "#EDE9FE",
+      "#FAF5FF",
+      "#FCE7F3"
+    ],
+    "footerGradFrom": "#EDE7F6",
+    "footerGradVia": "#D1C4E9",
+    "footerGradTo": "#B39DDB",
+    "footerTextColor": "#291552"
+  },
+  {
+    "id": "colorful-navrang-utsav",
+    "name": "१६. नवरंग उत्सव (Colorful Box & Names)",
+    "category": "colorful",
+    "tagline": "रंगबिरंगी कार्यक्रम बॉक्स, भव्य सोनेरी-राणी नावे आणि सप्तरंगी शाही फुटर",
+    "outerBg": "#1E0826",
+    "cardBg": "#FFFDF9",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#B80F57",
+    "heroGradVia": "#7C0A70",
+    "heroGradTo": "#3D0759",
+    "primary": "#9C0F5F",
+    "primaryDark": "#36043B",
+    "accent": "#FFB703",
+    "accentLight": "#FFF099",
+    "textMain": "#38052A",
+    "textOnDark": "#FFFFFF",
+    "petalPrimary": "#FF007F",
+    "petalSecondary": "#FFD700",
+    "coupleBoxBg": "linear-gradient(135deg, #FF0A6C 0%, #7B097E 50%, #3E0563 100%)",
+    "coupleNameColor": "#FFE600",
+    "eventBoxPalette": [
+      "#FFE4E6",
+      "#FEF3C7",
+      "#E0E7FF",
+      "#DCFCE7"
+    ],
+    "footerGradFrom": "#FF0A6C",
+    "footerGradVia": "#8A0B78",
+    "footerGradTo": "#2D064F",
+    "footerTextColor": "#FFFFFF"
+  },
+  {
+    "id": "colorful-morpankhi-rani",
+    "name": "१७. मोरपंखी-राणी कलरफुल (Peacock & Magenta Box)",
+    "category": "colorful",
+    "tagline": "मोरपंखी निळा, राणी गुलाबी व पिवळ्या रंगाचे आकर्षक बॉक्स आणि रंगीत फुटर",
+    "outerBg": "#041C24",
+    "cardBg": "#F9FEFF",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#006D77",
+    "heroGradVia": "#094067",
+    "heroGradTo": "#4A0E4E",
+    "primary": "#005F73",
+    "primaryDark": "#032B38",
+    "accent": "#FF9E00",
+    "accentLight": "#FFEA9F",
+    "textMain": "#042833",
+    "textOnDark": "#FFFFFF",
+    "petalPrimary": "#06D6A0",
+    "petalSecondary": "#FF007F",
+    "coupleBoxBg": "linear-gradient(135deg, #AD1457 0%, #6A1B9A 50%, #006D77 100%)",
+    "coupleNameColor": "#FFF275",
+    "eventBoxPalette": [
+      "#E0F2FE",
+      "#FCE7F3",
+      "#FEF9C3",
+      "#CCFBF1"
+    ],
+    "footerGradFrom": "#C9184A",
+    "footerGradVia": "#5A189A",
+    "footerGradTo": "#005F73",
+    "footerTextColor": "#FFFFFF"
+  },
+  {
+    "id": "colorful-haldi-mehendi",
+    "name": "१८. हळदी-मेहंदी-कुंकू (Festival Multi-Box)",
+    "category": "colorful",
+    "tagline": "हळदी पिवळा, मेहंदी हिरवा आणि कुंकू लाल रंगाचे स्वतंत्र बॉक्स व ठळक नावे",
+    "outerBg": "#1F1300",
+    "cardBg": "#FFFDF5",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#D90429",
+    "heroGradVia": "#A4133C",
+    "heroGradTo": "#590D22",
+    "primary": "#B51736",
+    "primaryDark": "#470616",
+    "accent": "#FFB703",
+    "accentLight": "#FFF3B0",
+    "textMain": "#3D0A14",
+    "textOnDark": "#FFFFFF",
+    "petalPrimary": "#FFB703",
+    "petalSecondary": "#2EC4B6",
+    "coupleBoxBg": "linear-gradient(135deg, #D90429 0%, #9B2226 55%, #1B4332 100%)",
+    "coupleNameColor": "#FFEA00",
+    "eventBoxPalette": [
+      "#FEF08A",
+      "#DCFCE7",
+      "#FFE4E6",
+      "#FFEDD5"
+    ],
+    "footerGradFrom": "#1B4332",
+    "footerGradVia": "#7F1D1D",
+    "footerGradTo": "#B45309",
+    "footerTextColor": "#FFFFFF"
+  },
+  {
+    "id": "colorful-shahi-rajmudra",
+    "name": "१९. शाही इंद्रधनुष्य (Rainbow Rajwada Box)",
+    "category": "colorful",
+    "tagline": "प्रत्येक कार्यक्रमाचा वेगळा रंगीत बॉक्स, शाही नावे आणि ग्रेडियंट फुटर",
+    "outerBg": "#150826",
+    "cardBg": "#FCF9FF",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#5A189A",
+    "heroGradVia": "#9D4EDD",
+    "heroGradTo": "#C9184A",
+    "primary": "#6A1B9A",
+    "primaryDark": "#2D0847",
+    "accent": "#FFD166",
+    "accentLight": "#FFF5CC",
+    "textMain": "#280740",
+    "textOnDark": "#FFFFFF",
+    "petalPrimary": "#FF6B6B",
+    "petalSecondary": "#4ECDC4",
+    "coupleBoxBg": "linear-gradient(135deg, #7209B7 0%, #F72585 60%, #FB8500 100%)",
+    "coupleNameColor": "#FFFFFF",
+    "eventBoxPalette": [
+      "#F3E8FF",
+      "#FFE4E6",
+      "#E0F2FE",
+      "#FEF3C7"
+    ],
+    "footerGradFrom": "#F72585",
+    "footerGradVia": "#7209B7",
+    "footerGradTo": "#3A0CA3",
+    "footerTextColor": "#FFFFFF"
+  },
+  {
+    "id": "colorful-maratha-suvarna",
+    "name": "२०. पेशवाई सप्तरंग (Saptarang Box & Footer)",
+    "category": "colorful",
+    "tagline": "भगवा, शाही जांभळा, हिरवा व सोनेरी बॉक्स आणि भव्य वधू-वर नाव चौकट",
+    "outerBg": "#210B04",
+    "cardBg": "#FFFBF7",
+    "cardSurface": "#FFFFFF",
+    "heroGradFrom": "#E85D04",
+    "heroGradVia": "#9D0208",
+    "heroGradTo": "#370617",
+    "primary": "#9D0208",
+    "primaryDark": "#370617",
+    "accent": "#FFBA08",
+    "accentLight": "#FFF1B8",
+    "textMain": "#370617",
+    "textOnDark": "#FFFFFF",
+    "petalPrimary": "#FFBA08",
+    "petalSecondary": "#E85D04",
+    "coupleBoxBg": "linear-gradient(135deg, #E85D04 0%, #9D0208 50%, #4A148C 100%)",
+    "coupleNameColor": "#FFEE70",
+    "eventBoxPalette": [
+      "#FFEDD5",
+      "#FCE7F3",
+      "#ECFDF5",
+      "#FEF9C3"
+    ],
+    "footerGradFrom": "#E85D04",
+    "footerGradVia": "#9D0208",
+    "footerGradTo": "#4A148C",
+    "footerTextColor": "#FFFFFF"
+  }
+];
+    let WEDDING_CONFIG = {
+  "themeId": "light-mogra-pearl",
+  "planType": "advance",
+  "isDemoMode": true,
+  "showThemeSwitcherOnDemo": true,
+  "showSplashCurtain": true,
+  "showBackgroundMusic": true,
+  "showFallingPetals": true,
+  "showCoupleSlider": true,
+  "showCountdown": true,
+  "showGallery": true,
+  "showRSVP": true,
+  "showBlessingTicker": true,
+  "showCalendarButton": true,
+  "showQRCodeCard": true,
+  "brandName": "savali creation",
+  "brandWhatsapp": "79722 16993",
+  "musicUrl": "https://cdn.pixabay.com/download/audio/2022/10/25/audio_243086a076.mp3?filename=indian-classical-flute-shehnai-124008.mp3",
+  "groomName": "चि. राहुल",
+  "groomFullName": "चि. राहुल अशोकराव देशमुख",
+  "groomParents": "श्री. अशोकराव व सौ. सुनीता देशमुख यांचे ज्येष्ठ चिरंजीव (मु. पो. कोथरूड, पुणे)",
+  "groomPhoto": "/src/assets/images/marathi_groom_portrait_1795747128129.jpg",
+  "brideName": "चि. सौ. कां. स्नेहा",
+  "brideFullName": "चि. सौ. कां. स्नेहा राजेश कुलकर्णी",
+  "brideParents": "श्री. राजेश व सौ. माधवी कुलकर्णी यांची सुकन्या (मु. पो. सदाशिव पेठ, पुणे)",
+  "bridePhoto": "/src/assets/images/marathi_bride_portrait_1795747129940.jpg",
+  "couplePhotos": [
+    {
+      "url": "/src/assets/images/marathi_couple_peshwai_1795747130963.jpg",
+      "caption": "शाही पेशवाई प्री-वेडिंग सोहळा"
+    },
+    {
+      "url": "/src/assets/images/marathi_varmala_mandap_1795747134100.jpg",
+      "caption": "मंगलाष्टके व वरमाला शुभक्षण"
+    },
+    {
+      "url": "/src/assets/images/marathi_haldi_ceremony_1795747133280.jpg",
+      "caption": "सोन्यासारख्या पिवळ्या हळदीचा आनंद"
+    },
+    {
+      "url": "/src/assets/images/marathi_sakharpuda_ring_1795747134592.jpg",
+      "caption": "साखरपुडा व रेशीमगाठी"
+    }
+  ],
+  "weddingDateISO": "2026-12-25T12:30:00",
+  "weddingDateText": "शुक्रवार, दि. २५ डिसेंबर २०२६",
+  "weddingMuhuratText": "दुपारी १२ वाजून ३० मिनिटांनी (गोरज मुहूर्त)",
+  "familySurname": "समस्त देशमुख व कुलकर्णी परिवार",
+  "venueName": "श्रीमंत पेशवे राजवाडा मंगल कार्यालय",
+  "venueAddress": "सिंहगड रोड, राजाराम पुलाजवळ, हिंगणे खुर्द, पुणे - ४११०५१",
+  "googleMapUrl": "https://maps.google.com/?q=Sinhagad+Road+Pune+Maharashtra",
+  "events": [
+    {
+      "title": "हळदी सोहळा",
+      "subtitle": "सोन्यासारख्या पिवळ्या हळदीचा आनंदमय सोहळा",
+      "date": "गुरुवार, दि. २४ डिसेंबर २०२६",
+      "time": "सकाळी १०:३० वाजता",
+      "location": "देशमुख निवास, कोथरूड, पुणे",
+      "icon": "fa-sun"
+    },
+    {
+      "title": "साखरपुडा व संगीत संध्या",
+      "subtitle": "दोन जीवांच्या आणि दोन कुटुंबांच्या गोड नात्याची सुरुवात",
+      "date": "गुरुवार, दि. २४ डिसेंबर २०२६",
+      "time": "सायंकाळी ०६:०० वाजता",
+      "location": "श्रीमंत पेशवे राजवाडा मुख्य सभागृह, पुणे",
+      "icon": "fa-ring"
+    },
+    {
+      "title": "शुभमंगल (विवाह सोहळा)",
+      "subtitle": "मंगलाष्टकांच्या पवित्र सुरात अखंड सौभाग्याची गाठ",
+      "date": "शुक्रवार, दि. २५ डिसेंबर २०२६",
+      "time": "दुपारी १२:३० वाजता (शुभ मुहूर्त)",
+      "location": "श्रीमंत पेशवे राजवाडा मंगल कार्यालय, पुणे",
+      "icon": "fa-hands-praying"
+    },
+    {
+      "title": "स्वागत समारंभ (Reception)",
+      "subtitle": "नवदाम्पत्यास शुभाशीर्वाद व स्नेहभोजन समारंभ",
+      "date": "शुक्रवार, दि. २५ डिसेंबर २०२६",
+      "time": "सायंकाळी ०७:०० ते रात्री १०:००",
+      "location": "श्रीमंत पेशवे राजवाडा लॉन्स, सिंहगड रोड, पुणे",
+      "icon": "fa-champagne-glasses"
+    }
+  ],
+  "galleryImages": [
+    {
+      "url": "/src/assets/images/marathi_couple_peshwai_1795747130963.jpg",
+      "caption": "शाही पेशवाई प्री-वेडिंग सोहळा"
+    },
+    {
+      "url": "/src/assets/images/marathi_varmala_mandap_1795747134100.jpg",
+      "caption": "मंगलाष्टके व वरमाला क्षण"
+    },
+    {
+      "url": "/src/assets/images/marathi_haldi_ceremony_1795747133280.jpg",
+      "caption": "आनंदमय हळदीचा सण"
+    },
+    {
+      "url": "/src/assets/images/marathi_sakharpuda_ring_1795747134592.jpg",
+      "caption": "साखरपुडा व अंगठी सोहळा"
+    },
+    {
+      "url": "/src/assets/images/marathi_bride_portrait_1795747129940.jpg",
+      "caption": "पारंपरिक पैठणी व नथ शृंगार"
+    },
+    {
+      "url": "/src/assets/images/marathi_groom_portrait_1795747128129.jpg",
+      "caption": "शाही पेशवाई फेटा व रुबाब"
+    }
+  ]
+};
+  </script>
+
+  <!-- Live Cloud Sync Status Toast -->
+  <div id="cloud-status-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden px-5 py-3 rounded-2xl bg-[#1E7E34] text-white font-bold text-xs sm:text-sm shadow-2xl border-2 border-[#D4AF37] items-center gap-2">
+    <i class="fa-solid fa-cloud-check"></i>
+    <span id="cloud-status-text">Saved Live Successfully!</span>
+  </div>
+
+  <audio id="shehnai-audio" loop preload="none"></audio>
+
+  <!-- Root Container Rendered Dynamically on Load & After Firebase Sync -->
+  <div id="app-mount" class="w-full flex flex-col items-center"></div>
+
+  <!-- Full-Screen Secret Admin Panel (Opens on 4 Taps on Om ॐ Symbol) -->
+  <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden w-screen h-screen bg-[#FFF8EE] text-[#450518] flex-col overflow-hidden">
+    <div class="px-4 sm:px-8 py-4 bg-[#6D0B28] text-[#FFF8EE] border-b-2 border-[#D4AF37] flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-md">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-full bg-[#450518] border-2 border-[#D4AF37] text-[#F3DF98] flex items-center justify-center">
+          <i class="fa-solid fa-user-shield text-lg"></i>
+        </span>
+        <div>
+          <h3 class="font-royal text-lg sm:text-xl font-bold text-[#F3DF98]">सिक्रेट ऍडमिन पॅनल (Cloudinary + Firebase Live Sync)</h3>
+          <p id="admin-upload-indicator" class="text-xs text-[#FFF8EE]/85">सर्व फोटो Cloudinary वर आणि माहिती Firebase वर ऑनलाईन सेव्ह होते</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="admin-save-live-btn" type="button" class="btn-royal-gold px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Save Live (ऑनलाईन सेव्ह करा)</span>
+        </button>
+        <button id="admin-close-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#450518] text-[#F3DF98] border border-[#D4AF37] text-xs sm:text-sm font-bold cursor-pointer">
+          बंद करा ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <!-- 1. Cloudinary Photo Upload Section -->
+        <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
+          <h4 class="font-royal text-lg font-bold text-[#6D0B28]">१. फोटो गॅलरी निवड (Direct Cloudinary Upload)</h4>
+          <p id="cloudinary-status-banner" class="hidden p-3 rounded-xl bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] text-xs font-bold"></p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
+              <img id="adm-groom-preview" src="" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
+              <div>
+                <p class="font-bold text-xs text-[#6D0B28] mb-2">नवरदेवाचा फोटो</p>
+                <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
+                  गॅलरीतून फोटो निवडा
+                  <input type="file" id="adm-groom-file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
+              <img id="adm-bride-preview" src="" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
+              <div>
+                <p class="font-bold text-xs text-[#6D0B28] mb-2">नवरीचा फोटो</p>
+                <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
+                  गॅलरीतून फोटो निवडा
+                  <input type="file" id="adm-bride-file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37]">
+              <p class="font-bold text-xs text-[#6D0B28] mb-2">कपल स्लाईडर फोटो जोडा (Cloudinary)</p>
+              <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
+                + नवीन कपल फोटो अपलोड करा
+                <input type="file" id="adm-couple-files" accept="image/*" multiple class="hidden" />
+              </label>
+              <div id="adm-couple-list" class="grid grid-cols-3 gap-2 mt-3"></div>
+            </div>
+            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37]">
+              <p class="font-bold text-xs text-[#6D0B28] mb-2">स्नेहचित्रे गॅलरी फोटो जोडा (Cloudinary)</p>
+              <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
+                + नवीन गॅलरी फोटो अपलोड करा
+                <input type="file" id="adm-gallery-files" accept="image/*" multiple class="hidden" />
+              </label>
+              <div id="adm-gallery-list" class="grid grid-cols-3 gap-2 mt-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 20 Themes Selector -->
+        <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-3">
+          <h4 class="font-royal text-lg font-bold text-[#6D0B28]">२. २० शाही, लाईट व कलरफुल थीम्स निवडा</h4>
+          <div id="adm-themes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- 3. Basic / Advance Toggles & Text Details -->
+        <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
+          <h4 class="font-royal text-lg font-bold text-[#6D0B28]">३. वधू-वर माहिती व विवाह स्थळ</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><label class="font-bold block mb-1">वराचे नाव</label><input id="adm-groomName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div><label class="font-bold block mb-1">वधूचे नाव</label><input id="adm-brideName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div><label class="font-bold block mb-1">वराचे पूर्ण नाव</label><input id="adm-groomFullName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div><label class="font-bold block mb-1">वधूचे पूर्ण नाव</label><input id="adm-brideFullName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div class="sm:col-span-2"><label class="font-bold block mb-1">वराचे पालक</label><input id="adm-groomParents" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div class="sm:col-span-2"><label class="font-bold block mb-1">वधूचे पालक</label><input id="adm-brideParents" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div><label class="font-bold block mb-1">विवाह तारीख</label><input id="adm-weddingDateText" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div><label class="font-bold block mb-1">मुहूर्त वेळ</label><input id="adm-weddingMuhuratText" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div><label class="font-bold block mb-1">विवाह स्थळ नाव</label><input id="adm-venueName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div><label class="font-bold block mb-1">निमंत्रक परिवार</label><input id="adm-familySurname" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            <div class="sm:col-span-2"><label class="font-bold block mb-1">स्थळ पत्ता</label><input id="adm-venueAddress" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const marathiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+      function toMarathi(n) {
+        return String(n).padStart(2, '0').replace(/[0-9]/g, (d) => marathiDigits[Number(d)]);
+      }
+
+      function showToast(msg, isError) {
+        const t = document.getElementById('cloud-status-toast');
+        const txt = document.getElementById('cloud-status-text');
+        if (!t || !txt) return;
+        txt.textContent = msg;
+        t.style.backgroundColor = isError ? '#B91C1C' : '#1E7E34';
+        t.classList.remove('hidden');
+        t.classList.add('flex');
+        setTimeout(() => {
+          t.classList.add('hidden');
+          t.classList.remove('flex');
+        }, 3500);
+      }
+
+      // 1. Direct Cloudinary Upload via fetch() POST
+      async function uploadToCloudinary(file) {
+        const banner = document.getElementById('cloudinary-status-banner');
+        if (banner) {
+          banner.textContent = 'Uploading... फोटो Cloudinary वर अपलोड होत आहे, कृपया थांबा...';
+          banner.classList.remove('hidden');
+        }
+        showToast('Uploading...', false);
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(CLOUDINARY_UPLOAD_URL, {
+          method: 'POST',
+          body: formData
+        });
+        if (!res.ok) throw new Error('Cloudinary upload failed');
+        const data = await res.json();
+        if (banner) {
+          banner.textContent = 'फोटो यशस्वीरित्या अपलोड झाला! (secure_url जतन केले)';
+          setTimeout(() => banner.classList.add('hidden'), 2500);
+        }
+        return data.secure_url;
+      }
+
+      // 2. Save Live Data to Firebase Realtime Database REST API via PUT
+      async function saveToFirebaseLive() {
+        const saveBtn = document.getElementById('admin-save-live-btn');
+        if (saveBtn) saveBtn.textContent = 'Saving Live...';
+        try {
+          syncInputsToConfig();
+          const res = await fetch(FIREBASE_REST_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(WEDDING_CONFIG)
+          });
+          if (!res.ok) throw new Error('Firebase PUT error');
+          showToast('Saved Live Successfully!', false);
+          renderInvitation();
+        } catch (err) {
+          showToast('Error saving to Firebase!', true);
+        } finally {
+          if (saveBtn) saveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Save Live (ऑनलाईन सेव्ह करा)</span>';
+        }
+      }
+
+      // 3. Load Latest Data from Firebase Realtime Database REST API via GET on Page Load
+      async function loadFromFirebaseLive() {
+        try {
+          const res = await fetch(FIREBASE_REST_URL);
+          if (res.ok) {
+            const remoteData = await res.json();
+            if (remoteData && typeof remoteData === 'object' && remoteData.groomName) {
+              WEDDING_CONFIG = Object.assign({}, WEDDING_CONFIG, remoteData);
+            }
+          }
+        } catch (e) {
+          // Fallback to default bundled config if offline
+        }
+        renderInvitation();
+        populateAdminPanel();
+      }
+
+      function renderInvitation() {
+        const cfg = WEDDING_CONFIG;
+        const theme = WEDDING_THEMES.find(t => t.id === cfg.themeId) || WEDDING_THEMES[0];
+        document.body.style.backgroundColor = theme.outerBg;
+        document.body.style.color = theme.textMain;
+
+        const mount = document.getElementById('app-mount');
+        if (!mount) return;
+
+        mount.innerHTML = `
+          <main class="w-full max-w-md mx-auto paithani-bg shadow-2xl sm:rounded-3xl overflow-hidden border-x sm:border-2 relative pb-16" style="background-color: ${theme.cardBg}; border-color: ${theme.accent}99; color: ${theme.textMain}">
+            <section class="relative px-5 pt-8 pb-10 overflow-hidden border-b-4 border-double" style="background: radial-gradient(circle at top, ${theme.heroGradFrom} 0%, ${theme.heroGradVia} 52%, ${theme.heroGradTo} 100%); color: ${theme.textOnDark}; border-color: ${theme.accent}">
+              <div class="relative z-10 rounded-2xl p-5 sm:p-6 text-center border-2" style="background-color: ${theme.primaryDark}77; border-color: ${theme.accent}">
+                <p class="font-royal text-sm tracking-wide mb-2" style="color: ${theme.accentLight}">|| श्री गणेशाय नमः || &nbsp;•&nbsp; || कुलस्वामिनी प्रसन्न ||</p>
+                <button type="button" id="secret-om-trigger" class="inline-flex items-center justify-center w-14 h-14 rounded-full border-2 my-2 cursor-pointer" style="background-color: ${theme.accent}22; border-color: ${theme.accent}; color: ${theme.accent}">
+                  <i class="fa-solid fa-om text-2xl"></i>
+                </button>
+                <blockquote class="font-royal text-sm sm:text-base leading-relaxed italic px-2 my-3" style="color: ${theme.accentLight}">
+                  "वक्रतुंड महाकाय सूर्यकोटि समप्रभ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥"
+                </blockquote>
+                <p class="text-sm leading-relaxed my-3 opacity-90">सप्रेम नमस्कार विनंती विशेष, आमच्या येथे श्री कृपेकरून शुभविवाह सोहळा आयोजित केला आहे.</p>
+                <div class="my-6 py-4 px-3 rounded-2xl border-2 shadow-lg" style="background: ${theme.coupleBoxBg || theme.outerBg + '88'}; border-color: ${theme.accent}">
+                  <h2 class="font-royal text-3xl sm:text-4xl font-bold leading-snug" style="color: ${theme.coupleNameColor || theme.accentLight}">${cfg.groomName}</h2>
+                  <div class="my-2 font-royal text-base font-bold" style="color: ${theme.coupleNameColor || theme.accentLight}">✦ शुभविवाह ✦</div>
+                  <h2 class="font-royal text-3xl sm:text-4xl font-bold leading-snug" style="color: ${theme.coupleNameColor || theme.accentLight}">${cfg.brideName}</h2>
+                </div>
+                <div class="mt-4 pt-3 border-t text-center" style="border-color: ${theme.accent}44">
+                  <p class="text-xs opacity-80 mb-1" style="color: ${theme.accentLight}">शुभमुहूर्त</p>
+                  <p class="font-royal text-lg sm:text-xl font-bold" style="color: ${theme.accentLight}">${cfg.weddingDateText}</p>
+                  <p class="text-xs opacity-85 mt-1">${cfg.weddingMuhuratText}</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="px-5 py-10 space-y-6">
+              <div class="text-center mb-4">
+                <h2 class="font-royal text-2xl sm:text-3xl font-bold" style="color: ${theme.primary}">वधू - वर परिचय</h2>
+              </div>
+              <div class="rounded-2xl p-6 text-center border-2" style="background-color: ${theme.cardSurface}; border-color: ${theme.accent}">
+                <img src="${cfg.groomPhoto}" class="w-32 h-32 mx-auto rounded-full object-cover border-4 mb-3" style="border-color: ${theme.accent}" />
+                <h3 class="font-royal text-xl font-bold" style="color: ${theme.primary}">${cfg.groomFullName}</h3>
+                <p class="text-sm mt-1 opacity-85">${cfg.groomParents}</p>
+              </div>
+              <div class="rounded-2xl p-6 text-center border-2" style="background-color: ${theme.cardSurface}; border-color: ${theme.accent}">
+                <img src="${cfg.bridePhoto}" class="w-32 h-32 mx-auto rounded-full object-cover border-4 mb-3" style="border-color: ${theme.accent}" />
+                <h3 class="font-royal text-xl font-bold" style="color: ${theme.primary}">${cfg.brideFullName}</h3>
+                <p class="text-sm mt-1 opacity-85">${cfg.brideParents}</p>
+              </div>
+            </section>
+
+            <section class="px-5 py-8">
+              <div class="rounded-2xl p-6 text-center border-2" style="background-color: ${theme.cardSurface}; border-color: ${theme.accent}">
+                <h2 class="font-royal text-2xl font-bold mb-2" style="color: ${theme.primary}">विवाह स्थळ</h2>
+                <h3 class="font-royal text-lg font-bold" style="color: ${theme.primary}">${cfg.venueName}</h3>
+                <p class="text-sm mt-1 mb-4 opacity-85">${cfg.venueAddress}</p>
+                <a href="${cfg.googleMapUrl}" target="_blank" class="btn-royal-gold w-full py-3.5 px-5 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-map-location-dot"></i>
+                  <span>गुगल मॅपवर लोकेशन पहा</span>
+                </a>
+              </div>
+            </section>
+
+            <footer class="px-6 pt-10 pb-12 text-center border-t-4 border-double" style="background: linear-gradient(135deg, ${theme.footerGradFrom || theme.heroGradFrom} 0%, ${theme.footerGradVia || theme.heroGradVia} 52%, ${theme.footerGradTo || theme.heroGradTo} 100%); color: ${theme.footerTextColor || theme.textOnDark}; border-color: ${theme.accent}">
+              <h3 class="font-royal text-xl font-bold">आपली स्नेहपूर्ण उपस्थिती प्रार्थनीय आहे!</h3>
+              <p class="font-royal text-lg font-bold mt-2">${cfg.familySurname}</p>
+            </footer>
+          </main>
+        `;
+
+        // Bind Secret 4-Tap Om Trigger
+        let taps = 0;
+        let tapTimer = null;
+        const omBtn = document.getElementById('secret-om-trigger');
+        if (omBtn) {
+          omBtn.addEventListener('click', () => {
+            taps++;
+            clearTimeout(tapTimer);
+            if (taps >= 4) {
+              taps = 0;
+              const modal = document.getElementById('admin-panel-modal');
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+            }
+            tapTimer = setTimeout(() => { taps = 0; }, 1400);
+          });
+        }
+      }
+
+      function populateAdminPanel() {
+        const cfg = WEDDING_CONFIG;
+        document.getElementById('adm-groom-preview').src = cfg.groomPhoto;
+        document.getElementById('adm-bride-preview').src = cfg.bridePhoto;
+        document.getElementById('adm-groomName').value = cfg.groomName || '';
+        document.getElementById('adm-brideName').value = cfg.brideName || '';
+        document.getElementById('adm-groomFullName').value = cfg.groomFullName || '';
+        document.getElementById('adm-brideFullName').value = cfg.brideFullName || '';
+        document.getElementById('adm-groomParents').value = cfg.groomParents || '';
+        document.getElementById('adm-brideParents').value = cfg.brideParents || '';
+        document.getElementById('adm-weddingDateText').value = cfg.weddingDateText || '';
+        document.getElementById('adm-weddingMuhuratText').value = cfg.weddingMuhuratText || '';
+        document.getElementById('adm-venueName').value = cfg.venueName || '';
+        document.getElementById('adm-familySurname').value = cfg.familySurname || '';
+        document.getElementById('adm-venueAddress').value = cfg.venueAddress || '';
+
+        const grid = document.getElementById('adm-themes-grid');
+        if (grid) {
+          grid.innerHTML = WEDDING_THEMES.map(t => `
+            <button type="button" data-theme="${t.id}" class="adm-theme-btn p-3 rounded-xl border-2 text-left text-xs font-bold cursor-pointer ${t.id === cfg.themeId ? 'border-[#6D0B28] bg-[#FDF0DC]' : 'border-[#D4AF37]/50 bg-white'}">
+              ${t.name}
+            </button>
+          `).join('');
+          grid.querySelectorAll('.adm-theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              WEDDING_CONFIG.themeId = btn.getAttribute('data-theme');
+              populateAdminPanel();
+              renderInvitation();
+            });
+          });
+        }
+      }
+
+      function syncInputsToConfig() {
+        WEDDING_CONFIG.groomName = document.getElementById('adm-groomName').value;
+        WEDDING_CONFIG.brideName = document.getElementById('adm-brideName').value;
+        WEDDING_CONFIG.groomFullName = document.getElementById('adm-groomFullName').value;
+        WEDDING_CONFIG.brideFullName = document.getElementById('adm-brideFullName').value;
+        WEDDING_CONFIG.groomParents = document.getElementById('adm-groomParents').value;
+        WEDDING_CONFIG.brideParents = document.getElementById('adm-brideParents').value;
+        WEDDING_CONFIG.weddingDateText = document.getElementById('adm-weddingDateText').value;
+        WEDDING_CONFIG.weddingMuhuratText = document.getElementById('adm-weddingMuhuratText').value;
+        WEDDING_CONFIG.venueName = document.getElementById('adm-venueName').value;
+        WEDDING_CONFIG.familySurname = document.getElementById('adm-familySurname').value;
+        WEDDING_CONFIG.venueAddress = document.getElementById('adm-venueAddress').value;
+      }
+
+      // Bind Admin Controls
+      document.getElementById('admin-close-btn').addEventListener('click', () => {
+        const modal = document.getElementById('admin-panel-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('admin-save-live-btn').addEventListener('click', saveToFirebaseLive);
+
+      document.getElementById('adm-groom-file').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = await uploadToCloudinary(file);
+        WEDDING_CONFIG.groomPhoto = url;
+        document.getElementById('adm-groom-preview').src = url;
+      });
+
+      document.getElementById('adm-bride-file').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = await uploadToCloudinary(file);
+        WEDDING_CONFIG.bridePhoto = url;
+        document.getElementById('adm-bride-preview').src = url;
+      });
+
+      document.getElementById('adm-couple-files').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          const url = await uploadToCloudinary(f);
+          WEDDING_CONFIG.couplePhotos.unshift({ url, caption: WEDDING_CONFIG.groomName + ' आणि ' + WEDDING_CONFIG.brideName });
+        }
+      });
+
+      document.getElementById('adm-gallery-files').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          const url = await uploadToCloudinary(f);
+          WEDDING_CONFIG.galleryImages.unshift({ url, caption: 'शाही विवाह सोहळा क्षण' });
+        }
+      });
+
+      // Initialize from Firebase Realtime Database REST API on Page Load
+      loadFromFirebaseLive();
+    })();
+  </script>
+</body>
+</html>
