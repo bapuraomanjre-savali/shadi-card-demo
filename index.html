@@ -34,20 +34,26 @@
     .btn-royal-gold {
       background: linear-gradient(135deg, #E8C758 0%, #D4AF37 50%, #B68F1C 100%);
       color: #450518;
-      box-shadow: 0 0 22px rgba(212, 175, 55, 0.55);
-      transition: transform 0.18s ease;
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+    }
+    .btn-royal-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.8);
     }
     .btn-royal-gold:active { transform: scale(0.97); }
     .petals-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
     .petal {
       position: absolute; top: -10%; width: 13px; height: 17px;
       border-radius: 75% 0 75% 40%; opacity: 0.78;
+      will-change: transform;
       animation: fallPetal linear infinite;
     }
     @keyframes fallPetal {
       0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.8; }
+      12% { opacity: 0.8; }
       50% { transform: translate3d(18px, 45vh, 0) rotate(180deg); }
+      88% { opacity: 0.75; }
       100% { transform: translate3d(-15px, 105vh, 0) rotate(360deg); opacity: 0; }
     }
     .reveal-on-scroll {
@@ -55,21 +61,25 @@
       transform: translate3d(0, 26px, 0) scale(0.985);
       transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .reveal-on-scroll.reveal-scale { transform: translate3d(0, 20px, 0) scale(0.95); }
+    .reveal-on-scroll.reveal-left { transform: translate3d(-24px, 16px, 0); }
+    .reveal-on-scroll.reveal-right { transform: translate3d(24px, 16px, 0); }
     .reveal-on-scroll.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     @keyframes newWishSlideIn {
-      0% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.96); }
+      0% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.96); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
       45% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.015); box-shadow: 0 0 22px 4px rgba(212, 175, 55, 0.48); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); box-shadow: 0 4px 14px -4px rgba(212, 175, 55, 0.25); }
     }
     .new-wish-entry { animation: newWishSlideIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-start py-0 sm:py-6 bg-[#24030D] text-[#450518]">
+<body class="min-h-screen flex flex-col items-center justify-start sm:py-6 relative transition-colors duration-500">
 
   <!-- ==========================================================================
-       CLOUD CONFIGURATION: CLOUDINARY & FIREBASE REALTIME DATABASE REST API
+       MASTER CONFIGURATION & CLOUD ENDPOINTS (Cloudinary + Firebase REST API)
        ========================================================================== -->
   <script>
+    const IS_MASTER_ADMIN_ENABLED = true;
     const CLOUDINARY_UPLOAD_URL = "https://api.cloudinary.com/v1_1/iaivjboj/image/upload";
     const CLOUDINARY_UPLOAD_PRESET = "mduo1uij";
     const FIREBASE_REST_URL = "https://savali-gold-default-rtdb.firebaseio.com/wedding_patrika.json";
@@ -617,27 +627,31 @@
   "groomName": "चि. राहुल",
   "groomFullName": "चि. राहुल अशोकराव देशमुख",
   "groomParents": "श्री. अशोकराव व सौ. सुनीता देशमुख यांचे ज्येष्ठ चिरंजीव (मु. पो. कोथरूड, पुणे)",
-  "groomPhoto": "/src/assets/images/marathi_groom_portrait_1795747128129.jpg",
+  "groomPhoto": "https://res.cloudinary.com/iaivjboj/image/upload/v1795798340/cuybsklcq0gdviyihbu6.jpg",
   "brideName": "चि. सौ. कां. स्नेहा",
   "brideFullName": "चि. सौ. कां. स्नेहा राजेश कुलकर्णी",
   "brideParents": "श्री. राजेश व सौ. माधवी कुलकर्णी यांची सुकन्या (मु. पो. सदाशिव पेठ, पुणे)",
-  "bridePhoto": "/src/assets/images/marathi_bride_portrait_1795747129940.jpg",
+  "bridePhoto": "https://res.cloudinary.com/iaivjboj/image/upload/v1795798362/ihskg2n0kmvmvyr2bwkl.jpg",
   "couplePhotos": [
     {
-      "url": "/src/assets/images/marathi_couple_peshwai_1795747130963.jpg",
-      "caption": "शाही पेशवाई प्री-वेडिंग सोहळा"
+      "caption": "चि. राहुल आणि चि. सौ. कां. स्नेहा",
+      "url": "https://res.cloudinary.com/iaivjboj/image/upload/v1795798410/fc8mses0u4xkmaszto8m.png"
     },
     {
-      "url": "/src/assets/images/marathi_varmala_mandap_1795747134100.jpg",
-      "caption": "मंगलाष्टके व वरमाला शुभक्षण"
+      "caption": "शाही पेशवाई प्री-वेडिंग सोहळा",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_couple_peshwai_1795747130963.jpg"
     },
     {
-      "url": "/src/assets/images/marathi_haldi_ceremony_1795747133280.jpg",
-      "caption": "सोन्यासारख्या पिवळ्या हळदीचा आनंद"
+      "caption": "मंगलाष्टके व वरमाला शुभक्षण",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_varmala_mandap_1795747134100.jpg"
     },
     {
-      "url": "/src/assets/images/marathi_sakharpuda_ring_1795747134592.jpg",
-      "caption": "साखरपुडा व रेशीमगाठी"
+      "caption": "सोन्यासारख्या पिवळ्या हळदीचा आनंद",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_haldi_ceremony_1795747133280.jpg"
+    },
+    {
+      "caption": "साखरपुडा व रेशीमगाठी",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_sakharpuda_ring_1795747134592.jpg"
     }
   ],
   "weddingDateISO": "2026-12-25T12:30:00",
@@ -649,207 +663,196 @@
   "googleMapUrl": "https://maps.google.com/?q=Sinhagad+Road+Pune+Maharashtra",
   "events": [
     {
-      "title": "हळदी सोहळा",
-      "subtitle": "सोन्यासारख्या पिवळ्या हळदीचा आनंदमय सोहळा",
       "date": "गुरुवार, दि. २४ डिसेंबर २०२६",
-      "time": "सकाळी १०:३० वाजता",
+      "icon": "fa-sun",
       "location": "देशमुख निवास, कोथरूड, पुणे",
-      "icon": "fa-sun"
+      "subtitle": "सोन्यासारख्या पिवळ्या हळदीचा आनंदमय सोहळा",
+      "time": "सकाळी १०:३० वाजता",
+      "title": "हळदी सोहळा"
     },
     {
-      "title": "साखरपुडा व संगीत संध्या",
-      "subtitle": "दोन जीवांच्या आणि दोन कुटुंबांच्या गोड नात्याची सुरुवात",
       "date": "गुरुवार, दि. २४ डिसेंबर २०२६",
-      "time": "सायंकाळी ०६:०० वाजता",
+      "icon": "fa-ring",
       "location": "श्रीमंत पेशवे राजवाडा मुख्य सभागृह, पुणे",
-      "icon": "fa-ring"
+      "subtitle": "दोन जीवांच्या आणि दोन कुटुंबांच्या गोड नात्याची सुरुवात",
+      "time": "सायंकाळी ०६:०० वाजता",
+      "title": "साखरपुडा व संगीत संध्या"
     },
     {
-      "title": "शुभमंगल (विवाह सोहळा)",
-      "subtitle": "मंगलाष्टकांच्या पवित्र सुरात अखंड सौभाग्याची गाठ",
       "date": "शुक्रवार, दि. २५ डिसेंबर २०२६",
-      "time": "दुपारी १२:३० वाजता (शुभ मुहूर्त)",
+      "icon": "fa-hands-praying",
       "location": "श्रीमंत पेशवे राजवाडा मंगल कार्यालय, पुणे",
-      "icon": "fa-hands-praying"
+      "subtitle": "मंगलाष्टकांच्या पवित्र सुरात अखंड सौभाग्याची गाठ",
+      "time": "दुपारी १२:३० वाजता (शुभ मुहूर्त)",
+      "title": "शुभमंगल (विवाह सोहळा)"
     },
     {
-      "title": "स्वागत समारंभ (Reception)",
-      "subtitle": "नवदाम्पत्यास शुभाशीर्वाद व स्नेहभोजन समारंभ",
       "date": "शुक्रवार, दि. २५ डिसेंबर २०२६",
-      "time": "सायंकाळी ०७:०० ते रात्री १०:००",
+      "icon": "fa-champagne-glasses",
       "location": "श्रीमंत पेशवे राजवाडा लॉन्स, सिंहगड रोड, पुणे",
-      "icon": "fa-champagne-glasses"
+      "subtitle": "नवदाम्पत्यास शुभाशीर्वाद व स्नेहभोजन समारंभ",
+      "time": "सायंकाळी ०७:०० ते रात्री १०:००",
+      "title": "स्वागत समारंभ (Reception)"
     }
   ],
   "galleryImages": [
     {
-      "url": "/src/assets/images/marathi_couple_peshwai_1795747130963.jpg",
-      "caption": "शाही पेशवाई प्री-वेडिंग सोहळा"
+      "caption": "शाही पेशवाई प्री-वेडिंग सोहळा",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_couple_peshwai_1795747130963.jpg"
     },
     {
-      "url": "/src/assets/images/marathi_varmala_mandap_1795747134100.jpg",
-      "caption": "मंगलाष्टके व वरमाला क्षण"
+      "caption": "मंगलाष्टके व वरमाला क्षण",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_varmala_mandap_1795747134100.jpg"
     },
     {
-      "url": "/src/assets/images/marathi_haldi_ceremony_1795747133280.jpg",
-      "caption": "आनंदमय हळदीचा सण"
+      "caption": "आनंदमय हळदीचा सण",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_haldi_ceremony_1795747133280.jpg"
     },
     {
-      "url": "/src/assets/images/marathi_sakharpuda_ring_1795747134592.jpg",
-      "caption": "साखरपुडा व अंगठी सोहळा"
+      "caption": "साखरपुडा व अंगठी सोहळा",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_sakharpuda_ring_1795747134592.jpg"
     },
     {
-      "url": "/src/assets/images/marathi_bride_portrait_1795747129940.jpg",
-      "caption": "पारंपरिक पैठणी व नथ शृंगार"
+      "caption": "पारंपरिक पैठणी व नथ शृंगार",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_bride_portrait_1795747129940.jpg"
     },
     {
-      "url": "/src/assets/images/marathi_groom_portrait_1795747128129.jpg",
-      "caption": "शाही पेशवाई फेटा व रुबाब"
+      "caption": "शाही पेशवाई फेटा व रुबाब",
+      "url": "https://ais-dev-ejz3pj3gnalnox6glhjcro-340802438319.asia-northeast1.run.app/src/assets/images/marathi_groom_portrait_1795747128129.jpg"
     }
   ]
 };
   </script>
 
   <!-- Live Cloud Sync Status Toast -->
-  <div id="cloud-status-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden px-5 py-3 rounded-2xl bg-[#1E7E34] text-white font-bold text-xs sm:text-sm shadow-2xl border-2 border-[#D4AF37] items-center gap-2">
-    <i class="fa-solid fa-cloud-check"></i>
+  <div id="cloud-status-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] hidden px-5 py-3 rounded-2xl bg-[#1E7E34] text-white font-bold text-xs sm:text-sm shadow-2xl border-2 border-[#D4AF37] items-center gap-2.5">
+    <i id="cloud-status-icon" class="fa-solid fa-circle-check text-base"></i>
     <span id="cloud-status-text">Saved Live Successfully!</span>
   </div>
 
+  <!-- Hidden Background Shehnai Audio -->
   <audio id="shehnai-audio" loop preload="none"></audio>
 
-  <!-- Root Container Rendered Dynamically on Load & After Firebase Sync -->
-  <div id="app-mount" class="w-full flex flex-col items-center"></div>
+  <!-- Main Invitation View Mount -->
+  <div id="invitation-root" class="w-full flex flex-col items-center"></div>
 
-  <!-- Full-Screen Secret Admin Panel (Opens on 4 Taps on Om ॐ Symbol) -->
+  <!-- Full-Screen Photo Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <button id="lightbox-close" type="button" aria-label="बंद करा" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-[#6D0B28] text-[#F3DF98] border-2 border-[#D4AF37] flex items-center justify-center text-lg cursor-pointer">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="max-w-md w-full text-center">
+      <div class="rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-2xl bg-[#2A020E]">
+        <img id="lightbox-img" src="" alt="स्नेहचित्र" class="w-full max-h-[75vh] object-contain mx-auto" />
+      </div>
+      <p id="lightbox-caption" class="font-royal text-[#F3DF98] text-base mt-3"></p>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       SECRET FULL-SCREEN ADMIN PANEL (Opens on 4 Taps on Om ॐ Symbol)
+       ========================================================================== -->
   <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden w-screen h-screen bg-[#FFF8EE] text-[#450518] flex-col overflow-hidden">
+    <!-- Admin Header -->
     <div class="px-4 sm:px-8 py-4 bg-[#6D0B28] text-[#FFF8EE] border-b-2 border-[#D4AF37] flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-md">
       <div class="flex items-center gap-3">
         <span class="w-10 h-10 rounded-full bg-[#450518] border-2 border-[#D4AF37] text-[#F3DF98] flex items-center justify-center">
           <i class="fa-solid fa-user-shield text-lg"></i>
         </span>
         <div>
-          <h3 class="font-royal text-lg sm:text-xl font-bold text-[#F3DF98]">सिक्रेट ऍडमिन पॅनल (Cloudinary + Firebase Live Sync)</h3>
-          <p id="admin-upload-indicator" class="text-xs text-[#FFF8EE]/85">सर्व फोटो Cloudinary वर आणि माहिती Firebase वर ऑनलाईन सेव्ह होते</p>
+          <h3 class="font-royal text-lg sm:text-xl font-bold text-[#F3DF98]">पूर्ण स्क्रीन सिक्रेट ऍडमिन पॅनल</h3>
+          <p class="text-xs text-[#FFF8EE]/80">Cloudinary Photo Upload • Firebase Realtime DB Live Sync</p>
         </div>
       </div>
       <div class="flex items-center gap-2.5">
         <button id="admin-save-live-btn" type="button" class="btn-royal-gold px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
           <i class="fa-solid fa-cloud-arrow-up"></i>
-          <span>Save Live (ऑनलाईन सेव्ह करा)</span>
+          <span>Save (ऑनलाईन लाईव्ह सेव्ह करा)</span>
         </button>
-        <button id="admin-close-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#450518] text-[#F3DF98] border border-[#D4AF37] text-xs sm:text-sm font-bold cursor-pointer">
-          बंद करा ✕
+        <button id="admin-close-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#450518] text-[#F3DF98] border border-[#D4AF37] text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer hover:bg-[#8E1337]">
+          <i class="fa-solid fa-xmark text-base"></i>
+          <span>पत्रिका पहा</span>
         </button>
       </div>
     </div>
 
+    <!-- Admin 5 Navigation Tabs -->
+    <div class="grid grid-cols-5 bg-[#FDF0DC] border-b border-[#D4AF37] text-xs sm:text-sm font-bold shrink-0">
+      <button type="button" data-adm-tab="photos" class="adm-tab-btn py-3.5 px-2 border-b-4 border-[#6D0B28] text-[#6D0B28] bg-white cursor-pointer flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-images"></i><span>फोटो गॅलरी निवड</span>
+      </button>
+      <button type="button" data-adm-tab="themes" class="adm-tab-btn py-3.5 px-2 border-b-4 border-transparent text-[#450518]/75 cursor-pointer flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-palette"></i><span>२० थीम्स</span>
+      </button>
+      <button type="button" data-adm-tab="plan" class="adm-tab-btn py-3.5 px-2 border-b-4 border-transparent text-[#450518]/75 cursor-pointer flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-sliders"></i><span>Basic / Advance</span>
+      </button>
+      <button type="button" data-adm-tab="details" class="adm-tab-btn py-3.5 px-2 border-b-4 border-transparent text-[#450518]/75 cursor-pointer flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-pen-to-square"></i><span>वधू-वर माहिती</span>
+      </button>
+      <button type="button" data-adm-tab="export" class="adm-tab-btn py-3.5 px-2 border-b-4 border-transparent text-[#450518]/75 cursor-pointer flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-download"></i><span>कोड डाउनलोड</span>
+      </button>
+    </div>
+
+    <!-- Admin Scrollable Tab Contents -->
     <div class="flex-1 overflow-y-auto p-4 sm:p-8">
-      <div class="max-w-4xl mx-auto space-y-6">
-        <!-- 1. Cloudinary Photo Upload Section -->
-        <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
-          <h4 class="font-royal text-lg font-bold text-[#6D0B28]">१. फोटो गॅलरी निवड (Direct Cloudinary Upload)</h4>
-          <p id="cloudinary-status-banner" class="hidden p-3 rounded-xl bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] text-xs font-bold"></p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
-              <img id="adm-groom-preview" src="" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
-              <div>
-                <p class="font-bold text-xs text-[#6D0B28] mb-2">नवरदेवाचा फोटो</p>
-                <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
-                  गॅलरीतून फोटो निवडा
-                  <input type="file" id="adm-groom-file" accept="image/*" class="hidden" />
-                </label>
-              </div>
-            </div>
-            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
-              <img id="adm-bride-preview" src="" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
-              <div>
-                <p class="font-bold text-xs text-[#6D0B28] mb-2">नवरीचा फोटो</p>
-                <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
-                  गॅलरीतून फोटो निवडा
-                  <input type="file" id="adm-bride-file" accept="image/*" class="hidden" />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37]">
-              <p class="font-bold text-xs text-[#6D0B28] mb-2">कपल स्लाईडर फोटो जोडा (Cloudinary)</p>
-              <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
-                + नवीन कपल फोटो अपलोड करा
-                <input type="file" id="adm-couple-files" accept="image/*" multiple class="hidden" />
-              </label>
-              <div id="adm-couple-list" class="grid grid-cols-3 gap-2 mt-3"></div>
-            </div>
-            <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37]">
-              <p class="font-bold text-xs text-[#6D0B28] mb-2">स्नेहचित्रे गॅलरी फोटो जोडा (Cloudinary)</p>
-              <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
-                + नवीन गॅलरी फोटो अपलोड करा
-                <input type="file" id="adm-gallery-files" accept="image/*" multiple class="hidden" />
-              </label>
-              <div id="adm-gallery-list" class="grid grid-cols-3 gap-2 mt-3"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. 20 Themes Selector -->
-        <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-3">
-          <h4 class="font-royal text-lg font-bold text-[#6D0B28]">२. २० शाही, लाईट व कलरफुल थीम्स निवडा</h4>
-          <div id="adm-themes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
-        </div>
-
-        <!-- 3. Basic / Advance Toggles & Text Details -->
-        <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
-          <h4 class="font-royal text-lg font-bold text-[#6D0B28]">३. वधू-वर माहिती व विवाह स्थळ</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div><label class="font-bold block mb-1">वराचे नाव</label><input id="adm-groomName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div><label class="font-bold block mb-1">वधूचे नाव</label><input id="adm-brideName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div><label class="font-bold block mb-1">वराचे पूर्ण नाव</label><input id="adm-groomFullName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div><label class="font-bold block mb-1">वधूचे पूर्ण नाव</label><input id="adm-brideFullName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div class="sm:col-span-2"><label class="font-bold block mb-1">वराचे पालक</label><input id="adm-groomParents" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div class="sm:col-span-2"><label class="font-bold block mb-1">वधूचे पालक</label><input id="adm-brideParents" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div><label class="font-bold block mb-1">विवाह तारीख</label><input id="adm-weddingDateText" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div><label class="font-bold block mb-1">मुहूर्त वेळ</label><input id="adm-weddingMuhuratText" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div><label class="font-bold block mb-1">विवाह स्थळ नाव</label><input id="adm-venueName" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div><label class="font-bold block mb-1">निमंत्रक परिवार</label><input id="adm-familySurname" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-            <div class="sm:col-span-2"><label class="font-bold block mb-1">स्थळ पत्ता</label><input id="adm-venueAddress" type="text" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
-          </div>
-        </div>
-      </div>
+      <div id="admin-tab-content" class="max-w-5xl mx-auto"></div>
     </div>
   </div>
 
+  <!-- ==========================================================================
+       COMPLETE APPLICATION ENGINE (20 Themes, Audio, Slider, Countdown, Admin)
+       ========================================================================== -->
   <script>
-    (function() {
+    (function () {
       const marathiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
       function toMarathi(n) {
         return String(n).padStart(2, '0').replace(/[0-9]/g, (d) => marathiDigits[Number(d)]);
       }
-
-      function showToast(msg, isError) {
-        const t = document.getElementById('cloud-status-toast');
-        const txt = document.getElementById('cloud-status-text');
-        if (!t || !txt) return;
-        txt.textContent = msg;
-        t.style.backgroundColor = isError ? '#B91C1C' : '#1E7E34';
-        t.classList.remove('hidden');
-        t.classList.add('flex');
-        setTimeout(() => {
-          t.classList.add('hidden');
-          t.classList.remove('flex');
-        }, 3500);
+      function cleanPhone(raw) {
+        const d = String(raw || '').replace(/\D/g, '');
+        return d.length === 10 ? '91' + d : d;
       }
 
-      // 1. Direct Cloudinary Upload via fetch() POST
-      async function uploadToCloudinary(file) {
-        const banner = document.getElementById('cloudinary-status-banner');
-        if (banner) {
-          banner.textContent = 'Uploading... फोटो Cloudinary वर अपलोड होत आहे, कृपया थांबा...';
-          banner.classList.remove('hidden');
-        }
-        showToast('Uploading...', false);
+      // Runtime States
+      let curtainOpen = !WEDDING_CONFIG.showSplashCurtain;
+      let isAudioPlaying = false;
+      let currentSlide = 0;
+      let activeAdminTab = 'photos';
+      let latestWishId = null;
+      let wishesList = [
+        { id: 1, name: 'श्री. दिलीपराव देशपांडे व परिवार', text: 'राहुल आणि स्नेहा यांना भावी वैवाहिक आयुष्यासाठी अनंत शुभेच्छा! 💐' },
+        { id: 2, name: 'सौ. कविता व श्री. मंदार जोशी', text: 'जोडी खूपच सुंदर दिसतेय! कुलस्वामिनीचा आशीर्वाद सदैव पाठीशी राहो.' },
+        { id: 3, name: 'अॅड. विशाल भोसले (पुणे)', text: 'नवीन सहजीवनाच्या मनःपूर्वक शुभेच्छा! आम्ही नक्की उपस्थित राहू.' }
+      ];
 
+      // Toast Helper
+      function showToast(msg, isLoading, isError) {
+        const toast = document.getElementById('cloud-status-toast');
+        const icon = document.getElementById('cloud-status-icon');
+        const text = document.getElementById('cloud-status-text');
+        if (!toast || !text) return;
+        text.textContent = msg;
+        toast.style.backgroundColor = isError ? '#B91C1C' : '#1E7E34';
+        if (icon) {
+          icon.className = isLoading
+            ? 'fa-solid fa-spinner fa-spin text-base'
+            : 'fa-solid fa-circle-check text-base';
+        }
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (!isLoading) {
+          setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+          }, 3500);
+        }
+      }
+
+      // 1. Direct Cloudinary Upload (POST request)
+      async function uploadToCloudinary(file) {
+        showToast('Uploading... (Cloudinary वर फोटो अपलोड होत आहे)', true, false);
         const formData = new FormData();
         formData.append('file', file);
         formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
@@ -860,228 +863,1030 @@
         });
         if (!res.ok) throw new Error('Cloudinary upload failed');
         const data = await res.json();
-        if (banner) {
-          banner.textContent = 'फोटो यशस्वीरित्या अपलोड झाला! (secure_url जतन केले)';
-          setTimeout(() => banner.classList.add('hidden'), 2500);
-        }
+        showToast('फोटो Cloudinary वर अपलोड झाला! आता Save करा.', false, false);
         return data.secure_url;
       }
 
-      // 2. Save Live Data to Firebase Realtime Database REST API via PUT
-      async function saveToFirebaseLive() {
-        const saveBtn = document.getElementById('admin-save-live-btn');
-        if (saveBtn) saveBtn.textContent = 'Saving Live...';
+      // 2. Firebase Realtime Database REST API - GET on Page Load
+      async function loadFromFirebaseLive() {
         try {
-          syncInputsToConfig();
+          const res = await fetch(FIREBASE_REST_URL);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object' && data.groomName) {
+              WEDDING_CONFIG = Object.assign({}, WEDDING_CONFIG, data);
+              curtainOpen = !WEDDING_CONFIG.showSplashCurtain;
+            }
+          }
+        } catch (err) {
+          // Offline or initial fallback
+        }
+        renderInvitationView();
+        if (IS_MASTER_ADMIN_ENABLED) renderAdminTabContent();
+      }
+
+      // 3. Firebase Realtime Database REST API - PUT on Save
+      async function saveToFirebaseLive() {
+        showToast('Saving to Live Server...', true, false);
+        try {
           const res = await fetch(FIREBASE_REST_URL, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(WEDDING_CONFIG)
           });
           if (!res.ok) throw new Error('Firebase PUT error');
-          showToast('Saved Live Successfully!', false);
-          renderInvitation();
+          showToast('Saved Live Successfully!', false, false);
+          renderInvitationView();
         } catch (err) {
-          showToast('Error saving to Firebase!', true);
-        } finally {
-          if (saveBtn) saveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Save Live (ऑनलाईन सेव्ह करा)</span>';
+          showToast('Error saving live data!', false, true);
         }
       }
 
-      // 3. Load Latest Data from Firebase Realtime Database REST API via GET on Page Load
-      async function loadFromFirebaseLive() {
+      // WebAudio Shehnai Synth Fallback + MP3 Audio
+      const audioEl = document.getElementById('shehnai-audio');
+      let synthCtx = null;
+      let synthTimer = null;
+
+      function startShehnaiSynth() {
         try {
-          const res = await fetch(FIREBASE_REST_URL);
-          if (res.ok) {
-            const remoteData = await res.json();
-            if (remoteData && typeof remoteData === 'object' && remoteData.groomName) {
-              WEDDING_CONFIG = Object.assign({}, WEDDING_CONFIG, remoteData);
-            }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!synthCtx) synthCtx = new AudioCtx();
+          if (synthCtx.state === 'suspended') synthCtx.resume();
+          const notes = [261.63, 293.66, 329.63, 370.0, 392.0, 440.0, 493.88, 523.25];
+          const pattern = [0, 2, 4, 3, 4, 6, 7, 4];
+          let step = 0;
+          function playNote() {
+            if (!isAudioPlaying || !synthCtx) return;
+            const now = synthCtx.currentTime;
+            const osc = synthCtx.createOscillator();
+            const gain = synthCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(notes[pattern[step % pattern.length]], now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.04, now + 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+            osc.connect(gain);
+            gain.connect(synthCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.1);
+            step++;
           }
-        } catch (e) {
-          // Fallback to default bundled config if offline
-        }
-        renderInvitation();
-        populateAdminPanel();
+          stopShehnaiSynth();
+          playNote();
+          synthTimer = setInterval(playNote, 1200);
+        } catch (e) {}
       }
 
-      function renderInvitation() {
+      function stopShehnaiSynth() {
+        if (synthTimer) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+      }
+
+      function startAudio() {
+        if (!WEDDING_CONFIG.showBackgroundMusic) return;
+        isAudioPlaying = true;
+        if (audioEl) {
+          audioEl.src = WEDDING_CONFIG.musicUrl;
+          audioEl.play().then(stopShehnaiSynth).catch(startShehnaiSynth);
+        } else {
+          startShehnaiSynth();
+        }
+        updateAudioButtonUI();
+      }
+
+      function stopAudio() {
+        isAudioPlaying = false;
+        if (audioEl) audioEl.pause();
+        stopShehnaiSynth();
+        updateAudioButtonUI();
+      }
+
+      function updateAudioButtonUI() {
+        const icon = document.getElementById('floating-audio-icon');
+        if (icon) {
+          icon.className = isAudioPlaying ? 'fa-solid fa-volume-high text-base' : 'fa-solid fa-volume-xmark text-base';
+        }
+      }
+
+      // Main Invitation Renderer (All 9 Sections + 20 Themes + Couple Slider)
+      function renderInvitationView() {
         const cfg = WEDDING_CONFIG;
-        const theme = WEDDING_THEMES.find(t => t.id === cfg.themeId) || WEDDING_THEMES[0];
-        document.body.style.backgroundColor = theme.outerBg;
-        document.body.style.color = theme.textMain;
+        const activeTheme = WEDDING_THEMES.find(t => t.id === cfg.themeId) || WEDDING_THEMES[0];
+        const brandPhone = cleanPhone(cfg.brandWhatsapp);
 
-        const mount = document.getElementById('app-mount');
-        if (!mount) return;
+        document.body.style.backgroundColor = activeTheme.outerBg;
+        document.body.style.color = activeTheme.textMain;
 
-        mount.innerHTML = `
-          <main class="w-full max-w-md mx-auto paithani-bg shadow-2xl sm:rounded-3xl overflow-hidden border-x sm:border-2 relative pb-16" style="background-color: ${theme.cardBg}; border-color: ${theme.accent}99; color: ${theme.textMain}">
-            <section class="relative px-5 pt-8 pb-10 overflow-hidden border-b-4 border-double" style="background: radial-gradient(circle at top, ${theme.heroGradFrom} 0%, ${theme.heroGradVia} 52%, ${theme.heroGradTo} 100%); color: ${theme.textOnDark}; border-color: ${theme.accent}">
-              <div class="relative z-10 rounded-2xl p-5 sm:p-6 text-center border-2" style="background-color: ${theme.primaryDark}77; border-color: ${theme.accent}">
-                <p class="font-royal text-sm tracking-wide mb-2" style="color: ${theme.accentLight}">|| श्री गणेशाय नमः || &nbsp;•&nbsp; || कुलस्वामिनी प्रसन्न ||</p>
-                <button type="button" id="secret-om-trigger" class="inline-flex items-center justify-center w-14 h-14 rounded-full border-2 my-2 cursor-pointer" style="background-color: ${theme.accent}22; border-color: ${theme.accent}; color: ${theme.accent}">
+        const whatsappBookingUrl = 'https://wa.me/' + brandPhone + '?text=' + encodeURIComponent(
+          'नमस्कार ' + cfg.brandName + ', मला तुमची "' + activeTheme.name + '" (' + (cfg.planType === 'advance' ? 'Advance' : 'Basic') + ' पॅकेज) डिजिटल लग्नपत्रिका खूप आवडली. कृपया बुकिंगबद्दल माहिती द्या.'
+        );
+
+        const googleCalendarUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+          encodeURIComponent('शुभविवाह: ' + cfg.groomName + ' आणि ' + cfg.brideName) +
+          '&details=' + encodeURIComponent('आपली स्नेहपूर्ण उपस्थिती प्रार्थनीय आहे! स्थळ: ' + cfg.venueName + ', ' + cfg.venueAddress) +
+          '&location=' + encodeURIComponent(cfg.venueName + ', ' + cfg.venueAddress) +
+          '&dates=20261225T070000Z/20261225T110000Z';
+
+        const heroBgCss = 'radial-gradient(circle at top, ' + activeTheme.heroGradFrom + ' 0%, ' + activeTheme.heroGradVia + ' 52%, ' + activeTheme.heroGradTo + ' 100%)';
+        const footerBgCss = activeTheme.footerGradFrom
+          ? 'linear-gradient(135deg, ' + activeTheme.footerGradFrom + ' 0%, ' + (activeTheme.footerGradVia || activeTheme.heroGradVia) + ' 52%, ' + (activeTheme.footerGradTo || activeTheme.heroGradTo) + ' 100%)'
+          : heroBgCss;
+        const cardFrameCss = 'background-color: ' + activeTheme.cardSurface + '; border: 1.5px solid ' + activeTheme.accent + '; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.14), inset 0 0 0 4px ' + activeTheme.cardBg + ', inset 0 0 0 5px ' + activeTheme.accent + '66; color: ' + activeTheme.textMain + ';';
+
+        const safeSlideIndex = (cfg.couplePhotos && cfg.couplePhotos.length > 0) ? (currentSlide % cfg.couplePhotos.length) : 0;
+        const activeSlide = (cfg.couplePhotos && cfg.couplePhotos.length > 0) ? cfg.couplePhotos[safeSlideIndex] : null;
+
+        const root = document.getElementById('invitation-root');
+        if (!root) return;
+
+        root.innerHTML = `
+          <!-- Top 20-Theme Demo Switcher Bar -->
+          ${cfg.isDemoMode && cfg.showThemeSwitcherOnDemo ? `
+          <div class="w-full max-w-md mx-auto px-3 pt-2.5 pb-2 z-30">
+            <div class="rounded-2xl p-2.5 border shadow-lg backdrop-blur-md" style="background-color: ${activeTheme.primaryDark}EE; border-color: ${activeTheme.accent}; color: ${activeTheme.textOnDark}">
+              <div class="flex items-center justify-between px-1 mb-2">
+                <span class="text-[11px] font-bold flex items-center gap-1.5" style="color: ${activeTheme.accentLight}">
+                  <i class="fa-solid fa-palette"></i>
+                  <span>२० शाही, लाईट व कलरफुल थीम डेमो:</span>
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-bold" style="background-color: ${activeTheme.accent}; color: ${activeTheme.primaryDark}">
+                  ${cfg.planType === 'advance' ? 'Advance प्लॅन' : 'Basic प्लॅन'}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                ${WEDDING_THEMES.map(t => {
+                  const sel = t.id === cfg.themeId;
+                  return `
+                    <button type="button" data-switch-theme="${t.id}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition-all cursor-pointer" style="background-color: ${sel ? t.accent : t.primaryDark}; color: ${sel ? t.primaryDark : t.accentLight}; border-color: ${t.accent}">
+                      <span class="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0" style="background-color: ${t.primary}"></span>
+                      <span>${t.name}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- 1. Welcome Splash Curtain -->
+          ${cfg.showSplashCurtain && !curtainOpen ? `
+          <div id="splash-curtain-overlay" class="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 overflow-y-auto transition-all duration-700" style="background-color: ${activeTheme.outerBg}">
+            <div class="w-full max-w-md mx-auto rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden my-auto border-2 shadow-2xl" style="background: ${heroBgCss}; color: ${activeTheme.textOnDark}; border-color: ${activeTheme.accent}">
+              <div class="flex items-center justify-between text-xs mb-3" style="color: ${activeTheme.accent}">
+                <span>✦ ❖ ✦</span>
+                <span class="font-royal tracking-wider text-sm" style="color: ${activeTheme.accentLight}">|| श्री गणेशाय नमः ||</span>
+                <span>✦ ❖ ✦</span>
+              </div>
+              <div class="secret-om-btn mx-auto my-3 w-24 h-24 rounded-full border-2 flex items-center justify-center shadow-[0_0_30px_rgba(212,175,55,0.35)] select-none cursor-pointer" style="border-color: ${activeTheme.accent}; background-color: ${activeTheme.primaryDark}">
+                <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M32 6L25 18H39L32 6Z" fill="${activeTheme.accent}" />
+                  <path d="M22 20H42C42 20 40 15 32 15C24 15 22 20 22 20Z" fill="${activeTheme.accentLight}" />
+                  <path d="M29 24H35M28 27H36" stroke="${activeTheme.accent}" stroke-width="2" stroke-linecap="round" />
+                  <circle cx="32" cy="30" r="1.5" fill="${activeTheme.accentLight}" />
+                  <path d="M22 23C14 22 11 29 14 36C16 40 21 38 23 36" stroke="${activeTheme.accent}" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M42 23C50 22 53 29 50 36C48 40 43 38 41 36" stroke="${activeTheme.accent}" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M26 23C26 34 27 44 33 48C38 51 42 47 40 43C39 41 36 42 36 44" stroke="${activeTheme.accentLight}" stroke-width="3" stroke-linecap="round" />
+                  <path d="M20 55C26 57 38 57 44 55" stroke="${activeTheme.accent}" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <p class="text-xs sm:text-sm tracking-wide mt-2 opacity-90">सप्रेम नमस्कार, आपणास आग्रहाचे</p>
+              <h1 class="font-royal text-2xl sm:text-3xl font-bold gold-gradient-text mt-1 mb-4">शुभविवाह निमंत्रण</h1>
+              <div class="my-5 py-4 px-3 rounded-xl border" style="background-color: ${activeTheme.primaryDark}99; border-color: ${activeTheme.accent}66">
+                <div class="font-royal text-2xl sm:text-3xl font-bold" style="color: ${activeTheme.accentLight}">${cfg.groomName}</div>
+                <div class="text-sm font-royal my-1.5" style="color: ${activeTheme.accent}">आणि</div>
+                <div class="font-royal text-2xl sm:text-3xl font-bold" style="color: ${activeTheme.accentLight}">${cfg.brideName}</div>
+              </div>
+              <p class="text-xs sm:text-sm mb-6 opacity-85">${cfg.weddingDateText}</p>
+              <button id="open-curtain-btn" type="button" class="btn-royal-gold w-full py-3.5 px-6 rounded-xl font-bold text-base sm:text-lg flex items-center justify-center gap-2.5 cursor-pointer" style="color: ${activeTheme.primaryDark}">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span>निमंत्रण उघडा</span>
+              </button>
+              ${cfg.showBackgroundMusic ? `<p class="text-[11px] mt-4 opacity-75" style="color: ${activeTheme.accentLight}"><i class="fa-solid fa-music mr-1"></i> शहनाईच्या मंगलमय सुरांसह पत्रिका उघडण्यासाठी क्लिक करा</p>` : ''}
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- Main Royal Card Container -->
+          <main class="w-full max-w-md mx-auto paithani-bg shadow-[0_0_50px_rgba(0,0,0,0.8)] sm:rounded-3xl overflow-hidden border-x sm:border-2 relative pb-20 transition-colors duration-500" style="background-color: ${activeTheme.cardBg}; border-color: ${activeTheme.accent}99; color: ${activeTheme.textMain}">
+            <!-- Floating Audio Button -->
+            ${cfg.showBackgroundMusic ? `
+            <div class="fixed top-4 right-4 z-40 sm:right-[calc(50%-13rem)]">
+              <button id="floating-audio-btn" type="button" aria-label="संगीत" class="w-11 h-11 rounded-full border-2 shadow-lg flex items-center justify-center cursor-pointer transition-transform active:scale-95" style="background-color: ${activeTheme.primary}; color: ${activeTheme.accentLight}; border-color: ${activeTheme.accent}">
+                <i id="floating-audio-icon" class="fa-solid ${isAudioPlaying ? 'fa-volume-high' : 'fa-volume-xmark'} text-base"></i>
+              </button>
+            </div>
+            ` : ''}
+
+            <!-- 2. Hero Section -->
+            <section class="relative px-5 pt-8 pb-10 overflow-hidden border-b-4 border-double" style="background: ${heroBgCss}; color: ${activeTheme.textOnDark}; border-color: ${activeTheme.accent}">
+              ${cfg.showFallingPetals ? `
+              <div class="petals-stage" aria-hidden="true">
+                ${[8, 22, 37, 52, 68, 82, 91].map((pos, i) => `
+                  <span class="petal" style="left: ${pos}%; animation-duration: ${9 + (i % 4)}s; animation-delay: ${i * 0.6}s; background-color: ${i % 3 === 0 ? activeTheme.petalPrimary : i % 3 === 1 ? activeTheme.petalSecondary : activeTheme.accent}"></span>
+                `).join('')}
+              </div>
+              ` : ''}
+
+              <div class="relative z-10 rounded-2xl p-5 sm:p-6 text-center border-2 backdrop-blur-[1px] reveal-on-scroll reveal-scale" style="background-color: ${activeTheme.primaryDark}75; border-color: ${activeTheme.accent}">
+                <p class="font-royal text-sm tracking-wide mb-2" style="color: ${activeTheme.accentLight}">|| श्री गणेशाय नमः || &nbsp;•&nbsp; || कुलस्वामिनी प्रसन्न ||</p>
+                <button type="button" class="secret-om-btn inline-flex items-center justify-center w-14 h-14 rounded-full border-2 my-2 select-none cursor-pointer transition-transform active:scale-90 focus:outline-none" style="background-color: ${activeTheme.accent}22; border-color: ${activeTheme.accent}; color: ${activeTheme.accent}">
                   <i class="fa-solid fa-om text-2xl"></i>
                 </button>
-                <blockquote class="font-royal text-sm sm:text-base leading-relaxed italic px-2 my-3" style="color: ${theme.accentLight}">
+                <blockquote class="font-royal text-sm sm:text-base leading-relaxed italic px-2 my-3" style="color: ${activeTheme.accentLight}">
                   "वक्रतुंड महाकाय सूर्यकोटि समप्रभ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥"
                 </blockquote>
+                <div class="flex items-center justify-center gap-2.5 my-3">
+                  <span class="h-[1px] w-12" style="background-color: ${activeTheme.accent}99"></span>
+                  <span class="text-xs" style="color: ${activeTheme.accent}">❖</span>
+                  <span class="h-[1px] w-12" style="background-color: ${activeTheme.accent}99"></span>
+                </div>
                 <p class="text-sm leading-relaxed my-3 opacity-90">सप्रेम नमस्कार विनंती विशेष, आमच्या येथे श्री कृपेकरून शुभविवाह सोहळा आयोजित केला आहे.</p>
-                <div class="my-6 py-4 px-3 rounded-2xl border-2 shadow-lg" style="background: ${theme.coupleBoxBg || theme.outerBg + '88'}; border-color: ${theme.accent}">
-                  <h2 class="font-royal text-3xl sm:text-4xl font-bold leading-snug" style="color: ${theme.coupleNameColor || theme.accentLight}">${cfg.groomName}</h2>
-                  <div class="my-2 font-royal text-base font-bold" style="color: ${theme.coupleNameColor || theme.accentLight}">✦ शुभविवाह ✦</div>
-                  <h2 class="font-royal text-3xl sm:text-4xl font-bold leading-snug" style="color: ${theme.coupleNameColor || theme.accentLight}">${cfg.brideName}</h2>
+                <div class="my-6 py-4 px-3 rounded-2xl border-2 shadow-lg" style="background: ${activeTheme.coupleBoxBg || activeTheme.outerBg + '77'}; border-color: ${activeTheme.accent}">
+                  <h2 class="font-royal text-3xl sm:text-4xl font-bold leading-snug ${activeTheme.coupleNameColor ? '' : 'gold-gradient-text'}" style="${activeTheme.coupleNameColor ? 'color:' + activeTheme.coupleNameColor + ';text-shadow:0 2px 10px rgba(0,0,0,0.22)' : ''}">${cfg.groomName}</h2>
+                  <div class="flex items-center justify-center gap-3 my-2">
+                    <span class="h-[1.5px] w-8" style="background-color: ${activeTheme.accent}"></span>
+                    <span class="font-royal text-base font-bold px-2.5 py-0.5 rounded-full border" style="color: ${activeTheme.coupleNameColor || activeTheme.accentLight}; border-color: ${activeTheme.accent}88; background-color: rgba(0,0,0,0.15)">शुभविवाह</span>
+                    <span class="h-[1.5px] w-8" style="background-color: ${activeTheme.accent}"></span>
+                  </div>
+                  <h2 class="font-royal text-3xl sm:text-4xl font-bold leading-snug ${activeTheme.coupleNameColor ? '' : 'gold-gradient-text'}" style="${activeTheme.coupleNameColor ? 'color:' + activeTheme.coupleNameColor + ';text-shadow:0 2px 10px rgba(0,0,0,0.22)' : ''}">${cfg.brideName}</h2>
                 </div>
-                <div class="mt-4 pt-3 border-t text-center" style="border-color: ${theme.accent}44">
-                  <p class="text-xs opacity-80 mb-1" style="color: ${theme.accentLight}">शुभमुहूर्त</p>
-                  <p class="font-royal text-lg sm:text-xl font-bold" style="color: ${theme.accentLight}">${cfg.weddingDateText}</p>
+                <div class="mt-4 pt-3 border-t text-center" style="border-color: ${activeTheme.accent}4D">
+                  <p class="text-xs opacity-80 mb-1" style="color: ${activeTheme.accentLight}">शुभमुहूर्त</p>
+                  <p class="font-royal text-lg sm:text-xl font-bold" style="color: ${activeTheme.accentLight}">${cfg.weddingDateText}</p>
                   <p class="text-xs opacity-85 mt-1">${cfg.weddingMuhuratText}</p>
+                  ${cfg.showCalendarButton ? `
+                  <a href="${googleCalendarUrl}" target="_blank" rel="noopener noreferrer" class="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold border" style="background-color: ${activeTheme.accent}22; border-color: ${activeTheme.accent}; color: ${activeTheme.accentLight}">
+                    <i class="fa-regular fa-calendar-plus"></i>
+                    <span>कॅलेंडरमध्ये आठवण जतन करा</span>
+                  </a>
+                  ` : ''}
                 </div>
               </div>
             </section>
 
-            <section class="px-5 py-10 space-y-6">
-              <div class="text-center mb-4">
-                <h2 class="font-royal text-2xl sm:text-3xl font-bold" style="color: ${theme.primary}">वधू - वर परिचय</h2>
+            <!-- 2B. Couple Photo Slider -->
+            ${cfg.showCoupleSlider && activeSlide ? `
+            <section class="px-5 pt-8 pb-2 reveal-on-scroll">
+              <div class="text-center mb-5">
+                <p class="text-xs font-semibold tracking-wider opacity-75">दोन जीवांचे मधुर मिलन</p>
+                <h2 class="font-royal text-2xl sm:text-3xl font-bold mt-1" style="color: ${activeTheme.primary}">वधू - वर विशेष क्षण</h2>
               </div>
-              <div class="rounded-2xl p-6 text-center border-2" style="background-color: ${theme.cardSurface}; border-color: ${theme.accent}">
-                <img src="${cfg.groomPhoto}" class="w-32 h-32 mx-auto rounded-full object-cover border-4 mb-3" style="border-color: ${theme.accent}" />
-                <h3 class="font-royal text-xl font-bold" style="color: ${theme.primary}">${cfg.groomFullName}</h3>
-                <p class="text-sm mt-1 opacity-85">${cfg.groomParents}</p>
+              <div class="rounded-2xl p-2.5 overflow-hidden relative" style="${cardFrameCss}">
+                <div class="relative aspect-[4/5] rounded-xl overflow-hidden bg-black">
+                  <img id="couple-slider-img" src="${activeSlide.url}" alt="${activeSlide.caption}" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-all duration-700 cursor-pointer" />
+                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 text-center">
+                    <p id="couple-slider-cap" class="font-royal text-base sm:text-lg font-bold" style="color: ${activeTheme.accentLight}">${activeSlide.caption}</p>
+                  </div>
+                  ${cfg.couplePhotos.length > 1 ? `
+                  <button id="couple-slide-prev" type="button" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border flex items-center justify-center shadow-lg cursor-pointer" style="background-color: ${activeTheme.primary}CC; color: ${activeTheme.accentLight}; border-color: ${activeTheme.accent}">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                  </button>
+                  <button id="couple-slide-next" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border flex items-center justify-center shadow-lg cursor-pointer" style="background-color: ${activeTheme.primary}CC; color: ${activeTheme.accentLight}; border-color: ${activeTheme.accent}">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                  </button>
+                  ` : ''}
+                </div>
               </div>
-              <div class="rounded-2xl p-6 text-center border-2" style="background-color: ${theme.cardSurface}; border-color: ${theme.accent}">
-                <img src="${cfg.bridePhoto}" class="w-32 h-32 mx-auto rounded-full object-cover border-4 mb-3" style="border-color: ${theme.accent}" />
-                <h3 class="font-royal text-xl font-bold" style="color: ${theme.primary}">${cfg.brideFullName}</h3>
-                <p class="text-sm mt-1 opacity-85">${cfg.brideParents}</p>
+            </section>
+            ` : ''}
+
+            <!-- 3. Couple & Family Portraits -->
+            <section class="px-5 py-10">
+              <div class="text-center mb-7">
+                <p class="text-xs font-semibold tracking-wider opacity-75">शुभमंगल नाते दोन कुटुंबांचे</p>
+                <h2 class="font-royal text-2xl sm:text-3xl font-bold mt-1" style="color: ${activeTheme.primary}">वधू - वर परिचय</h2>
+              </div>
+              <div class="space-y-6">
+                <div class="rounded-2xl p-6 text-center reveal-on-scroll reveal-left" style="${cardFrameCss}; background-color: ${(activeTheme.eventBoxPalette && activeTheme.eventBoxPalette[0]) || activeTheme.cardSurface}">
+                  <div class="relative w-32 h-32 mx-auto mb-4">
+                    <div class="w-full h-full rounded-full p-1.5 shadow-md" style="background: linear-gradient(135deg, ${activeTheme.accent}, ${activeTheme.accentLight})">
+                      <img src="${cfg.groomPhoto}" alt="${cfg.groomFullName}" referrerpolicy="no-referrer" class="w-full h-full object-cover rounded-full border-2" style="border-color: ${activeTheme.cardBg}" />
+                    </div>
+                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold px-3.5 py-0.5 rounded-full border" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accentLight}; border-color: ${activeTheme.accent}">वर</span>
+                  </div>
+                  <h3 class="font-royal text-xl sm:text-2xl font-bold mt-3" style="color: ${activeTheme.primary}">${cfg.groomFullName}</h3>
+                  <p class="text-sm leading-relaxed mt-2 opacity-85">${cfg.groomParents}</p>
+                </div>
+
+                <div class="flex items-center justify-center">
+                  <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center shadow" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accent}; border-color: ${activeTheme.accent}">
+                    <i class="fa-solid fa-heart text-sm"></i>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl p-6 text-center reveal-on-scroll reveal-right" style="${cardFrameCss}; background-color: ${(activeTheme.eventBoxPalette && activeTheme.eventBoxPalette[1]) || activeTheme.cardSurface}">
+                  <div class="relative w-32 h-32 mx-auto mb-4">
+                    <div class="w-full h-full rounded-full p-1.5 shadow-md" style="background: linear-gradient(135deg, ${activeTheme.accent}, ${activeTheme.accentLight})">
+                      <img src="${cfg.bridePhoto}" alt="${cfg.brideFullName}" referrerpolicy="no-referrer" class="w-full h-full object-cover rounded-full border-2" style="border-color: ${activeTheme.cardBg}" />
+                    </div>
+                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold px-3.5 py-0.5 rounded-full border" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accentLight}; border-color: ${activeTheme.accent}">वधू</span>
+                  </div>
+                  <h3 class="font-royal text-xl sm:text-2xl font-bold mt-3" style="color: ${activeTheme.primary}">${cfg.brideFullName}</h3>
+                  <p class="text-sm leading-relaxed mt-2 opacity-85">${cfg.brideParents}</p>
+                </div>
               </div>
             </section>
 
-            <section class="px-5 py-8">
-              <div class="rounded-2xl p-6 text-center border-2" style="background-color: ${theme.cardSurface}; border-color: ${theme.accent}">
-                <h2 class="font-royal text-2xl font-bold mb-2" style="color: ${theme.primary}">विवाह स्थळ</h2>
-                <h3 class="font-royal text-lg font-bold" style="color: ${theme.primary}">${cfg.venueName}</h3>
-                <p class="text-sm mt-1 mb-4 opacity-85">${cfg.venueAddress}</p>
-                <a href="${cfg.googleMapUrl}" target="_blank" class="btn-royal-gold w-full py-3.5 px-5 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2">
+            <!-- 4. Live Countdown Timer -->
+            ${cfg.showCountdown ? `
+            <section class="px-5 py-9 border-y-2 reveal-on-scroll" style="background: ${heroBgCss}; color: ${activeTheme.textOnDark}; border-color: ${activeTheme.accent}">
+              <div class="text-center mb-6">
+                <p class="text-xs opacity-85" style="color: ${activeTheme.accentLight}">मंगलमय सोहळ्याची उत्सुकता</p>
+                <h2 class="font-royal text-2xl font-bold gold-gradient-text mt-1">शुभमुहूर्ताची प्रतीक्षा</h2>
+              </div>
+              <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                <div class="border-2 rounded-xl py-3.5 px-2 text-center shadow-lg" style="background-color: ${activeTheme.primaryDark}E6; border-color: ${activeTheme.accent}">
+                  <div id="cd-days" class="font-royal text-2xl sm:text-3xl font-bold tabular-nums" style="color: ${activeTheme.accentLight}">००</div>
+                  <div class="text-xs opacity-90 mt-1 font-medium">दिवस</div>
+                </div>
+                <div class="border-2 rounded-xl py-3.5 px-2 text-center shadow-lg" style="background-color: ${activeTheme.primaryDark}E6; border-color: ${activeTheme.accent}">
+                  <div id="cd-hours" class="font-royal text-2xl sm:text-3xl font-bold tabular-nums" style="color: ${activeTheme.accentLight}">००</div>
+                  <div class="text-xs opacity-90 mt-1 font-medium">तास</div>
+                </div>
+                <div class="border-2 rounded-xl py-3.5 px-2 text-center shadow-lg" style="background-color: ${activeTheme.primaryDark}E6; border-color: ${activeTheme.accent}">
+                  <div id="cd-minutes" class="font-royal text-2xl sm:text-3xl font-bold tabular-nums" style="color: ${activeTheme.accentLight}">००</div>
+                  <div class="text-xs opacity-90 mt-1 font-medium">मिनिटे</div>
+                </div>
+                <div class="border-2 rounded-xl py-3.5 px-2 text-center shadow-lg" style="background-color: ${activeTheme.primaryDark}E6; border-color: ${activeTheme.accent}">
+                  <div id="cd-seconds" class="font-royal text-2xl sm:text-3xl font-bold tabular-nums" style="color: ${activeTheme.accentLight}">००</div>
+                  <div class="text-xs opacity-90 mt-1 font-medium">सेकंद</div>
+                </div>
+              </div>
+            </section>
+            ` : ''}
+
+            <!-- 5. Event Schedule -->
+            <section class="px-5 py-10">
+              <div class="text-center mb-7">
+                <p class="text-xs font-semibold opacity-75">मांगल्यपूर्ण विधी व सोहळे</p>
+                <h2 class="font-royal text-2xl sm:text-3xl font-bold mt-1" style="color: ${activeTheme.primary}">कार्यक्रमाचे वेळापत्रक</h2>
+              </div>
+              <div class="space-y-5">
+                ${(cfg.events || []).map((ev, idx) => {
+                  const boxBg = (activeTheme.eventBoxPalette && activeTheme.eventBoxPalette[idx % activeTheme.eventBoxPalette.length]) || activeTheme.cardSurface;
+                  return `
+                    <article class="rounded-2xl p-5 flex items-start gap-4 reveal-on-scroll ${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'}" style="${cardFrameCss}; background-color: ${boxBg}">
+                      <div class="w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 shadow" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accentLight}; border-color: ${activeTheme.accent}">
+                        <i class="fa-solid ${ev.icon || 'fa-calendar-check'} text-lg"></i>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <h3 class="font-royal text-lg sm:text-xl font-bold leading-snug" style="color: ${activeTheme.primary}">${ev.title}</h3>
+                        ${ev.subtitle ? `<p class="text-xs opacity-75 mt-0.5">${ev.subtitle}</p>` : ''}
+                        <div class="mt-3 pt-2.5 border-t space-y-1.5 text-xs sm:text-sm" style="border-color: ${activeTheme.accent}66">
+                          <p class="flex items-center gap-2 font-medium"><i class="fa-regular fa-calendar w-4 text-center" style="color: ${activeTheme.primary}"></i><span>${ev.date}</span></p>
+                          <p class="flex items-center gap-2 font-medium"><i class="fa-regular fa-clock w-4 text-center" style="color: ${activeTheme.primary}"></i><span>${ev.time}</span></p>
+                          <p class="flex items-start gap-2 opacity-90"><i class="fa-solid fa-location-dot w-4 text-center mt-0.5" style="color: ${activeTheme.primary}"></i><span>${ev.location}</span></p>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- 6. Venue & Location -->
+            <section class="px-5 py-8 reveal-on-scroll reveal-scale">
+              <div class="rounded-2xl p-6 text-center" style="${cardFrameCss}">
+                <div class="w-14 h-14 rounded-full border-2 flex items-center justify-center mx-auto mb-3 shadow-md" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accentLight}; border-color: ${activeTheme.accent}">
+                  <i class="fa-solid fa-location-dot text-xl"></i>
+                </div>
+                <p class="text-xs font-semibold opacity-75">शुभविवाह सोहळ्याचे ठिकाण</p>
+                <h2 class="font-royal text-2xl font-bold mt-1" style="color: ${activeTheme.primary}">विवाह स्थळ</h2>
+                <div class="my-4 py-3.5 px-4 rounded-xl border" style="background-color: ${activeTheme.cardBg}; border-color: ${activeTheme.accent}80">
+                  <h3 class="font-royal text-lg sm:text-xl font-bold" style="color: ${activeTheme.primary}">${cfg.venueName}</h3>
+                  <p class="text-sm mt-1.5 leading-relaxed opacity-85">${cfg.venueAddress}</p>
+                </div>
+                ${cfg.showQRCodeCard ? `
+                <div class="mb-4 p-3 rounded-xl border flex items-center justify-between gap-3 text-left" style="background-color: ${activeTheme.primary}0D; border-color: ${activeTheme.accent}66">
+                  <div class="w-12 h-12 rounded-lg flex items-center justify-center shrink-0 border" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accentLight}; border-color: ${activeTheme.accent}">
+                    <i class="fa-solid fa-qrcode text-2xl"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold" style="color: ${activeTheme.primary}">थेट नेव्हिगेशन सुविधा (Smart Route)</p>
+                    <p class="text-[11px] opacity-80 leading-snug">खालील बटनावर टॅप करून मंगल कार्यालयाचा अचूक गुगल मॅप रस्ता सुरू करा.</p>
+                  </div>
+                </div>
+                ` : ''}
+                <a href="${cfg.googleMapUrl}" target="_blank" rel="noopener noreferrer" class="btn-royal-gold w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2" style="color: ${activeTheme.primaryDark}">
                   <i class="fa-solid fa-map-location-dot"></i>
                   <span>गुगल मॅपवर लोकेशन पहा</span>
                 </a>
               </div>
             </section>
 
-            <footer class="px-6 pt-10 pb-12 text-center border-t-4 border-double" style="background: linear-gradient(135deg, ${theme.footerGradFrom || theme.heroGradFrom} 0%, ${theme.footerGradVia || theme.heroGradVia} 52%, ${theme.footerGradTo || theme.heroGradTo} 100%); color: ${theme.footerTextColor || theme.textOnDark}; border-color: ${theme.accent}">
-              <h3 class="font-royal text-xl font-bold">आपली स्नेहपूर्ण उपस्थिती प्रार्थनीय आहे!</h3>
-              <p class="font-royal text-lg font-bold mt-2">${cfg.familySurname}</p>
+            <!-- 7. Photo Gallery -->
+            ${cfg.showGallery ? `
+            <section class="px-5 py-9 reveal-on-scroll">
+              <div class="text-center mb-6">
+                <p class="text-xs font-semibold opacity-75">प्रेमाचे काही अनमोल क्षण</p>
+                <h2 class="font-royal text-2xl sm:text-3xl font-bold mt-1" style="color: ${activeTheme.primary}">स्नेहचित्रे</h2>
+              </div>
+              <div id="gallery-grid" class="grid grid-cols-2 gap-3.5">
+                ${(cfg.galleryImages || []).map((photo, idx) => `
+                  <button type="button" data-gallery-idx="${idx}" class="gallery-thumb group relative rounded-2xl overflow-hidden border-2 shadow-md aspect-[3/4] focus:outline-none cursor-pointer" style="border-color: ${activeTheme.accent}; background-color: ${activeTheme.primaryDark}">
+                    <img src="${photo.url}" alt="${photo.caption}" referrerpolicy="no-referrer" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-2.5 text-left">
+                      <p class="text-[11px] font-medium truncate" style="color: ${activeTheme.accentLight}">${photo.caption}</p>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+            ` : ''}
+
+            <!-- 8. RSVP & Wishes Section -->
+            ${cfg.showRSVP ? `
+            <section class="px-5 py-9 reveal-on-scroll reveal-scale">
+              <div class="rounded-2xl p-6" style="${cardFrameCss}">
+                <div class="text-center mb-5">
+                  <p class="text-xs font-semibold opacity-75">आपला आशीर्वाद हाच आमचा आनंद</p>
+                  <h2 class="font-royal text-2xl font-bold mt-1" style="color: ${activeTheme.primary}">उपस्थिती व शुभेच्छा</h2>
+                </div>
+                <form id="rsvp-form" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1.5" style="color: ${activeTheme.primary}">पाहुण्याचे नाव *</label>
+                    <input id="guest-name" type="text" required placeholder="उदा. श्री. संदीप पाटील व परिवार" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" style="background-color: ${activeTheme.cardBg}; border-color: ${activeTheme.accent}B3" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold mb-1.5" style="color: ${activeTheme.primary}">एकूण व्यक्ती</label>
+                      <select id="guest-count" class="w-full px-3 py-2.5 rounded-xl border text-sm" style="background-color: ${activeTheme.cardBg}; border-color: ${activeTheme.accent}B3">
+                        <option value="१ व्यक्ती">१ व्यक्ती</option>
+                        <option value="२ व्यक्ती" selected>२ व्यक्ती</option>
+                        <option value="३ व्यक्ती">३ व्यक्ती</option>
+                        <option value="४+ व्यक्ती">४+ व्यक्ती</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold mb-1.5" style="color: ${activeTheme.primary}">उपस्थिती</label>
+                      <select id="guest-status" class="w-full px-3 py-2.5 rounded-xl border text-sm" style="background-color: ${activeTheme.cardBg}; border-color: ${activeTheme.accent}B3">
+                        <option value="नक्की येणार आहे">नक्की येणार आहे</option>
+                        <option value="शुभेच्छा पाठवत आहे">शुभेच्छा पाठवत आहे</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1.5" style="color: ${activeTheme.primary}">नवदाम्पत्यासाठी शुभेच्छा संदेश</label>
+                    <textarea id="guest-message" rows="3" placeholder="भावी आयुष्यासाठी मनःपूर्वक शुभेच्छा..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" style="background-color: ${activeTheme.cardBg}; border-color: ${activeTheme.accent}B3"></textarea>
+                  </div>
+                  <button type="submit" class="w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base border shadow-md flex items-center justify-center gap-2 cursor-pointer" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accentLight}; border-color: ${activeTheme.accent}">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>उपस्थिती व शुभेच्छा नोंदवा</span>
+                  </button>
+                </form>
+
+                <div id="rsvp-thankyou" class="hidden mt-5 p-5 rounded-xl border-2 text-center" style="background-color: ${activeTheme.cardBg}; border-color: ${activeTheme.accent}">
+                  <h4 class="font-royal text-lg font-bold" style="color: ${activeTheme.primary}">मनःपूर्वक धन्यवाद!</h4>
+                  <p id="rsvp-summary-text" class="text-xs opacity-90 mt-1 leading-relaxed"></p>
+                  <a id="rsvp-whatsapp-send" href="#" target="_blank" rel="noopener noreferrer" class="mt-3.5 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#1E7E34] text-white text-xs font-bold shadow">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>व्हॉट्सॲपवरही शुभेच्छा पाठवा</span>
+                  </a>
+                </div>
+
+                ${cfg.showBlessingTicker ? `
+                <div class="mt-6 pt-5 border-t" style="border-color: ${activeTheme.accent}55">
+                  <p class="text-xs font-bold mb-3 flex items-center gap-1.5" style="color: ${activeTheme.primary}">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>आप्तस्वकीयांच्या शुभेच्छा (${toMarathi(wishesList.length)})</span>
+                  </p>
+                  <div id="wishes-wall-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                    ${wishesList.map(w => {
+                      const isNew = w.id === latestWishId;
+                      return `
+                        <div class="p-3 rounded-xl border text-left ${isNew ? 'new-wish-entry border-2' : ''}" style="background-color: ${isNew ? activeTheme.accent + '1F' : activeTheme.cardBg}; border-color: ${isNew ? activeTheme.accent : activeTheme.accent + '66'}">
+                          <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold" style="color: ${activeTheme.primary}">${w.name}</p>
+                            ${isNew ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background-color: ${activeTheme.primary}; color: ${activeTheme.category === 'light' ? '#FFFFFF' : activeTheme.accentLight}">✦ नवीन शुभेच्छा</span>` : ''}
+                          </div>
+                          <p class="text-xs opacity-85 mt-1 leading-relaxed">"${w.text}"</p>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+                ` : ''}
+              </div>
+            </section>
+            ` : ''}
+
+            <!-- 9. Footer Branding -->
+            <footer class="px-6 pt-10 pb-12 text-center border-t-4 border-double" style="background: ${footerBgCss}; color: ${activeTheme.footerTextColor || activeTheme.textOnDark}; border-color: ${activeTheme.accent}">
+              <div class="secret-om-btn inline-flex items-center justify-center w-11 h-11 rounded-full border mb-3 select-none cursor-pointer" style="background-color: ${activeTheme.accent}22; border-color: ${activeTheme.accent}80; color: ${activeTheme.category === 'light' ? activeTheme.primary : activeTheme.accent}">
+                <i class="fa-solid fa-om text-lg"></i>
+              </div>
+              <h3 class="font-royal text-xl sm:text-2xl font-bold leading-snug ${activeTheme.coupleNameColor ? '' : 'gold-gradient-text'}" style="${activeTheme.coupleNameColor ? 'color:' + activeTheme.coupleNameColor : ''}">आपली स्नेहपूर्ण उपस्थिती प्रार्थनीय आहे!</h3>
+              <p class="text-xs opacity-90 mt-2 font-semibold" style="color: ${activeTheme.category === 'light' ? activeTheme.primary : activeTheme.accentLight}">निमंत्रक</p>
+              <p class="font-royal text-lg font-bold mt-0.5">${cfg.familySurname}</p>
+              <p class="text-xs opacity-75 mt-2">(कृपया आहेर आणू नयेत, आपला आशीर्वाद हाच आमचा अनमोल ठेवा)</p>
+              <div class="h-[1px] w-full my-6" style="background-color: ${activeTheme.accent}44"></div>
+              <div class="text-xs opacity-85 leading-relaxed">
+                <p>अशीच शाही डिजिटल लग्नपत्रिका बनवण्यासाठी संपर्क साधा — <a href="${whatsappBookingUrl}" target="_blank" rel="noopener noreferrer" class="font-bold underline underline-offset-4" style="color: ${activeTheme.accentLight}">${cfg.brandName} (${cfg.brandWhatsapp})</a></p>
+              </div>
             </footer>
           </main>
+
+          <!-- Floating Demo WhatsApp Booking Bar -->
+          ${cfg.isDemoMode ? `
+          <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md">
+            <a href="${whatsappBookingUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl border-2 shadow-[0_10px_25px_rgba(0,0,0,0.65)] flex items-center justify-between gap-2 backdrop-blur-md" style="background-color: ${activeTheme.primaryDark}F2; color: ${activeTheme.textOnDark}; border-color: ${activeTheme.accent}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
+                  <i class="fa-brands fa-whatsapp text-base"></i>
+                </span>
+                <span class="text-xs sm:text-sm font-bold truncate" style="color: ${activeTheme.accentLight}">हे डिझाइन आवडले? व्हॉट्सॲपवर बुक करा</span>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0" style="background-color: ${activeTheme.accent}; color: ${activeTheme.primaryDark}">संपर्क करा <i class="fa-solid fa-arrow-right ml-0.5"></i></span>
+            </a>
+          </div>
+          ` : ''}
         `;
 
-        // Bind Secret 4-Tap Om Trigger
-        let taps = 0;
-        let tapTimer = null;
-        const omBtn = document.getElementById('secret-om-trigger');
-        if (omBtn) {
-          omBtn.addEventListener('click', () => {
-            taps++;
-            clearTimeout(tapTimer);
-            if (taps >= 4) {
-              taps = 0;
-              const modal = document.getElementById('admin-panel-modal');
-              modal.classList.remove('hidden');
-              modal.classList.add('flex');
-            }
-            tapTimer = setTimeout(() => { taps = 0; }, 1400);
-          });
-        }
+        bindInvitationInteractions();
       }
 
-      function populateAdminPanel() {
+      function bindInvitationInteractions() {
         const cfg = WEDDING_CONFIG;
-        document.getElementById('adm-groom-preview').src = cfg.groomPhoto;
-        document.getElementById('adm-bride-preview').src = cfg.bridePhoto;
-        document.getElementById('adm-groomName').value = cfg.groomName || '';
-        document.getElementById('adm-brideName').value = cfg.brideName || '';
-        document.getElementById('adm-groomFullName').value = cfg.groomFullName || '';
-        document.getElementById('adm-brideFullName').value = cfg.brideFullName || '';
-        document.getElementById('adm-groomParents').value = cfg.groomParents || '';
-        document.getElementById('adm-brideParents').value = cfg.brideParents || '';
-        document.getElementById('adm-weddingDateText').value = cfg.weddingDateText || '';
-        document.getElementById('adm-weddingMuhuratText').value = cfg.weddingMuhuratText || '';
-        document.getElementById('adm-venueName').value = cfg.venueName || '';
-        document.getElementById('adm-familySurname').value = cfg.familySurname || '';
-        document.getElementById('adm-venueAddress').value = cfg.venueAddress || '';
+        const brandPhone = cleanPhone(cfg.brandWhatsapp);
 
-        const grid = document.getElementById('adm-themes-grid');
-        if (grid) {
-          grid.innerHTML = WEDDING_THEMES.map(t => `
-            <button type="button" data-theme="${t.id}" class="adm-theme-btn p-3 rounded-xl border-2 text-left text-xs font-bold cursor-pointer ${t.id === cfg.themeId ? 'border-[#6D0B28] bg-[#FDF0DC]' : 'border-[#D4AF37]/50 bg-white'}">
-              ${t.name}
-            </button>
-          `).join('');
-          grid.querySelectorAll('.adm-theme-btn').forEach(btn => {
+        // Top Demo Theme Switcher
+        document.querySelectorAll('[data-switch-theme]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            WEDDING_CONFIG.themeId = btn.getAttribute('data-switch-theme');
+            renderInvitationView();
+          });
+        });
+
+        // Splash Curtain Open
+        const openBtn = document.getElementById('open-curtain-btn');
+        if (openBtn) {
+          openBtn.addEventListener('click', () => {
+            curtainOpen = true;
+            startAudio();
+            renderInvitationView();
+          });
+        }
+
+        // Audio Toggle
+        const audioBtn = document.getElementById('floating-audio-btn');
+        if (audioBtn) {
+          audioBtn.addEventListener('click', () => {
+            if (isAudioPlaying) stopAudio();
+            else startAudio();
+          });
+        }
+
+        // Couple Slider Controls
+        const prevSlide = document.getElementById('couple-slide-prev');
+        const nextSlide = document.getElementById('couple-slide-next');
+        if (prevSlide) {
+          prevSlide.addEventListener('click', () => {
+            currentSlide = (currentSlide - 1 + cfg.couplePhotos.length) % cfg.couplePhotos.length;
+            renderInvitationView();
+          });
+        }
+        if (nextSlide) {
+          nextSlide.addEventListener('click', () => {
+            currentSlide = (currentSlide + 1) % cfg.couplePhotos.length;
+            renderInvitationView();
+          });
+        }
+
+        // Gallery Lightbox
+        const lbModal = document.getElementById('lightbox-modal');
+        const lbImg = document.getElementById('lightbox-img');
+        const lbCap = document.getElementById('lightbox-caption');
+        document.querySelectorAll('[data-gallery-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = cfg.galleryImages[Number(btn.getAttribute('data-gallery-idx'))];
+            if (!item) return;
+            lbImg.src = item.url;
+            lbCap.textContent = item.caption || '';
+            lbModal.classList.remove('hidden');
+            lbModal.classList.add('flex');
+          });
+        });
+
+        // RSVP Form Submission
+        const rsvpForm = document.getElementById('rsvp-form');
+        if (rsvpForm) {
+          rsvpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const count = document.getElementById('guest-count').value;
+            const status = document.getElementById('guest-status').value;
+            const msg = document.getElementById('guest-message').value.trim() || 'भावी आयुष्यासाठी मनःपूर्वक शुभेच्छा! 💐';
+            if (!name) return;
+            latestWishId = Date.now();
+            wishesList.unshift({ id: latestWishId, name: name + ' (' + count + ')', text: msg });
+            renderInvitationView();
+            const ty = document.getElementById('rsvp-thankyou');
+            const sum = document.getElementById('rsvp-summary-text');
+            const wa = document.getElementById('rsvp-whatsapp-send');
+            if (ty && sum && wa) {
+              sum.textContent = 'धन्यवाद ' + name + '! आपली प्रतिक्रिया (' + status + ' • ' + count + ') नोंदवली गेली आहे.';
+              const waText = 'नमस्कार! 🌸\n*' + cfg.groomName + ' आणि ' + cfg.brideName + '* यांच्या शुभविवाहासाठी:\n👤 नाव: ' + name + '\n👨‍👩‍👧‍👦 व्यक्ती: ' + count + '\n✅ उपस्थिती: ' + status + '\n💐 शुभेच्छा: ' + msg;
+              wa.href = 'https://wa.me/' + brandPhone + '?text=' + encodeURIComponent(waText);
+              ty.classList.remove('hidden');
+            }
+          });
+        }
+
+        // Secret 4-Tap Om Trigger for Master Admin Panel
+        if (IS_MASTER_ADMIN_ENABLED) {
+          let omTaps = 0;
+          let omTimer = null;
+          document.querySelectorAll('.secret-om-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-              WEDDING_CONFIG.themeId = btn.getAttribute('data-theme');
-              populateAdminPanel();
-              renderInvitation();
+              omTaps++;
+              clearTimeout(omTimer);
+              if (omTaps >= 4) {
+                omTaps = 0;
+                const modal = document.getElementById('admin-panel-modal');
+                if (modal) {
+                  modal.classList.remove('hidden');
+                  modal.classList.add('flex');
+                  renderAdminTabContent();
+                }
+              }
+              omTimer = setTimeout(() => { omTaps = 0; }, 1400);
             });
           });
         }
+
+        // Scroll Reveal Observer
+        const revealEls = document.querySelectorAll('.reveal-on-scroll');
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          revealEls.forEach(el => obs.observe(el));
+        } else {
+          revealEls.forEach(el => el.classList.add('is-visible'));
+        }
       }
 
-      function syncInputsToConfig() {
-        WEDDING_CONFIG.groomName = document.getElementById('adm-groomName').value;
-        WEDDING_CONFIG.brideName = document.getElementById('adm-brideName').value;
-        WEDDING_CONFIG.groomFullName = document.getElementById('adm-groomFullName').value;
-        WEDDING_CONFIG.brideFullName = document.getElementById('adm-brideFullName').value;
-        WEDDING_CONFIG.groomParents = document.getElementById('adm-groomParents').value;
-        WEDDING_CONFIG.brideParents = document.getElementById('adm-brideParents').value;
-        WEDDING_CONFIG.weddingDateText = document.getElementById('adm-weddingDateText').value;
-        WEDDING_CONFIG.weddingMuhuratText = document.getElementById('adm-weddingMuhuratText').value;
-        WEDDING_CONFIG.venueName = document.getElementById('adm-venueName').value;
-        WEDDING_CONFIG.familySurname = document.getElementById('adm-familySurname').value;
-        WEDDING_CONFIG.venueAddress = document.getElementById('adm-venueAddress').value;
+      // Lightbox Close
+      const lbClose = document.getElementById('lightbox-close');
+      const lbModal = document.getElementById('lightbox-modal');
+      if (lbClose && lbModal) {
+        lbClose.addEventListener('click', () => {
+          lbModal.classList.add('hidden');
+          lbModal.classList.remove('flex');
+        });
       }
 
-      // Bind Admin Controls
-      document.getElementById('admin-close-btn').addEventListener('click', () => {
-        const modal = document.getElementById('admin-panel-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
+      // Countdown Interval
+      setInterval(() => {
+        const elD = document.getElementById('cd-days');
+        if (!elD) return;
+        const target = new Date(WEDDING_CONFIG.weddingDateISO).getTime();
+        const diff = Math.max(0, target - Date.now());
+        elD.textContent = toMarathi(Math.floor(diff / 86400000));
+        const elH = document.getElementById('cd-hours');
+        const elM = document.getElementById('cd-minutes');
+        const elS = document.getElementById('cd-seconds');
+        if (elH) elH.textContent = toMarathi(Math.floor((diff / 3600000) % 24));
+        if (elM) elM.textContent = toMarathi(Math.floor((diff / 60000) % 60));
+        if (elS) elS.textContent = toMarathi(Math.floor((diff / 1000) % 60));
+      }, 1000);
 
-      document.getElementById('admin-save-live-btn').addEventListener('click', saveToFirebaseLive);
+      // Auto-Advance Couple Slider
+      setInterval(() => {
+        if (!WEDDING_CONFIG.showCoupleSlider || !WEDDING_CONFIG.couplePhotos || WEDDING_CONFIG.couplePhotos.length <= 1) return;
+        currentSlide = (currentSlide + 1) % WEDDING_CONFIG.couplePhotos.length;
+        const img = document.getElementById('couple-slider-img');
+        const cap = document.getElementById('couple-slider-cap');
+        const slide = WEDDING_CONFIG.couplePhotos[currentSlide];
+        if (img && slide) img.src = slide.url;
+        if (cap && slide) cap.textContent = slide.caption || '';
+      }, 3800);
 
-      document.getElementById('adm-groom-file').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const url = await uploadToCloudinary(file);
-        WEDDING_CONFIG.groomPhoto = url;
-        document.getElementById('adm-groom-preview').src = url;
-      });
+      // ========================================================================
+      // FULL-SCREEN 5-TAB ADMIN PANEL LOGIC
+      // ========================================================================
+      function renderAdminTabContent() {
+        const container = document.getElementById('admin-tab-content');
+        if (!container) return;
+        const cfg = WEDDING_CONFIG;
 
-      document.getElementById('adm-bride-file').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const url = await uploadToCloudinary(file);
-        WEDDING_CONFIG.bridePhoto = url;
-        document.getElementById('adm-bride-preview').src = url;
-      });
+        // Highlight active tab button
+        document.querySelectorAll('.adm-tab-btn').forEach(btn => {
+          const t = btn.getAttribute('data-adm-tab');
+          if (t === activeAdminTab) {
+            btn.className = 'adm-tab-btn py-3.5 px-2 border-b-4 border-[#6D0B28] text-[#6D0B28] bg-white cursor-pointer flex items-center justify-center gap-1.5';
+          } else {
+            btn.className = 'adm-tab-btn py-3.5 px-2 border-b-4 border-transparent text-[#450518]/75 cursor-pointer flex items-center justify-center gap-1.5';
+          }
+        });
 
-      document.getElementById('adm-couple-files').addEventListener('change', async (e) => {
-        const files = Array.from(e.target.files || []);
-        for (const f of files) {
-          const url = await uploadToCloudinary(f);
-          WEDDING_CONFIG.couplePhotos.unshift({ url, caption: WEDDING_CONFIG.groomName + ' आणि ' + WEDDING_CONFIG.brideName });
+        if (activeAdminTab === 'photos') {
+          container.innerHTML = `
+            <div class="space-y-6">
+              <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
+                <h4 class="font-royal text-lg font-bold text-[#6D0B28]">१. नवरदेव आणि नवरीचे मुख्य फोटो (Direct Cloudinary Upload)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
+                    <img src="${cfg.groomPhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
+                    <div>
+                      <p class="font-bold text-xs text-[#6D0B28] mb-2">नवरदेवाचा फोटो (${cfg.groomName})</p>
+                      <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
+                        गॅलरीतून फोटो निवडा
+                        <input type="file" id="adm-pick-groom" accept="image/*" class="hidden" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
+                    <img src="${cfg.bridePhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
+                    <div>
+                      <p class="font-bold text-xs text-[#6D0B28] mb-2">नवरीचा फोटो (${cfg.brideName})</p>
+                      <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
+                        गॅलरीतून फोटो निवडा
+                        <input type="file" id="adm-pick-bride" accept="image/*" class="hidden" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="font-royal text-lg font-bold text-[#6D0B28]">२. कपल फोटो स्लाईडर (Couple Photo Slider)</h4>
+                  <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
+                    + गॅलरीतून नवीन कपल फोटो जोडा
+                    <input type="file" id="adm-pick-couple" accept="image/*" multiple class="hidden" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  ${(cfg.couplePhotos || []).map((p, idx) => `
+                    <div class="p-2 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2">
+                      <img src="${p.url}" class="w-full aspect-[4/5] object-cover rounded-lg" />
+                      <button type="button" data-del-couple="${idx}" class="w-full py-1 rounded bg-red-700 text-white text-xs font-bold cursor-pointer">काढून टाका</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="font-royal text-lg font-bold text-[#6D0B28]">३. स्नेहचित्रे फोटो गॅलरी (Event Gallery)</h4>
+                  <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
+                    + गॅलरीतून इतर फोटो जोडा
+                    <input type="file" id="adm-pick-gallery" accept="image/*" multiple class="hidden" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  ${(cfg.galleryImages || []).map((p, idx) => `
+                    <div class="p-2 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2">
+                      <img src="${p.url}" class="w-full aspect-[3/4] object-cover rounded-lg" />
+                      <button type="button" data-del-gallery="${idx}" class="w-full py-1 rounded bg-red-700 text-white text-xs font-bold cursor-pointer">काढून टाका</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('adm-pick-groom').addEventListener('change', async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            WEDDING_CONFIG.groomPhoto = await uploadToCloudinary(f);
+            renderAdminTabContent();
+            renderInvitationView();
+          });
+          document.getElementById('adm-pick-bride').addEventListener('change', async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            WEDDING_CONFIG.bridePhoto = await uploadToCloudinary(f);
+            renderAdminTabContent();
+            renderInvitationView();
+          });
+          document.getElementById('adm-pick-couple').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            for (const f of files) {
+              const url = await uploadToCloudinary(f);
+              WEDDING_CONFIG.couplePhotos.unshift({ url, caption: cfg.groomName + ' आणि ' + cfg.brideName });
+            }
+            renderAdminTabContent();
+            renderInvitationView();
+          });
+          document.getElementById('adm-pick-gallery').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            for (const f of files) {
+              const url = await uploadToCloudinary(f);
+              WEDDING_CONFIG.galleryImages.unshift({ url, caption: 'शाही विवाह सोहळा क्षण' });
+            }
+            renderAdminTabContent();
+            renderInvitationView();
+          });
+          container.querySelectorAll('[data-del-couple]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              WEDDING_CONFIG.couplePhotos.splice(Number(btn.getAttribute('data-del-couple')), 1);
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          });
+          container.querySelectorAll('[data-del-gallery]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              WEDDING_CONFIG.galleryImages.splice(Number(btn.getAttribute('data-del-gallery')), 1);
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          });
+        } else if (activeAdminTab === 'themes') {
+          container.innerHTML = `
+            <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
+              <h4 class="font-royal text-lg font-bold text-[#6D0B28]">एकूण २० थीम्स (१० शाही + ५ लाईट + ५ कलरफुल बॉक्स/फुटर)</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                ${WEDDING_THEMES.map(t => `
+                  <button type="button" data-adm-theme="${t.id}" class="p-3.5 rounded-xl border-2 text-left cursor-pointer ${t.id === cfg.themeId ? 'border-[#6D0B28] bg-[#FDF0DC] shadow' : 'border-[#D4AF37]/50 bg-[#FFFDF9]'}">
+                    <p class="font-bold text-sm text-[#450518]">${t.name}</p>
+                    <p class="text-xs opacity-75 mt-0.5">${t.tagline}</p>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          container.querySelectorAll('[data-adm-theme]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              WEDDING_CONFIG.themeId = btn.getAttribute('data-adm-theme');
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          });
+        } else if (activeAdminTab === 'plan') {
+          const toggles = [
+            { key: 'showSplashCurtain', label: 'सुरुवातीचा पडदा (Welcome Splash Curtain)' },
+            { key: 'showBackgroundMusic', label: 'शहनाई बॅकग्राउंड संगीत (Shehnai Audio)' },
+            { key: 'showFallingPetals', label: 'फुलांच्या पाकळ्यांचा वर्षाव (Falling Petals)' },
+            { key: 'showCoupleSlider', label: 'कपल फोटो स्लाईडर (Couple Photo Slider)' },
+            { key: 'showCountdown', label: 'शुभमुहूर्त काउंटडाउन टायमर (Live Timer)' },
+            { key: 'showGallery', label: 'स्नेहचित्रे फोटो गॅलरी (Photo Gallery)' },
+            { key: 'showRSVP', label: 'उपस्थिती व शुभेच्छा फॉर्म (RSVP Form)' },
+            { key: 'showBlessingTicker', label: 'पाहुण्यांच्या शुभेच्छांची यादी (Live Wishes Wall)' },
+            { key: 'showCalendarButton', label: 'गुगल कॅलेंडर आठवण बटन (Save Date)' },
+            { key: 'showQRCodeCard', label: 'स्मार्ट मॅप QR कार्ड (Smart Venue Card)' },
+            { key: 'isDemoMode', label: 'डेमो बुकिंग फ्लोटिंग बार (Demo WhatsApp CTA)' },
+            { key: 'showThemeSwitcherOnDemo', label: 'वरचा २० थीम डेमो बार (Top Theme Bar)' }
+          ];
+          container.innerHTML = `
+            <div class="space-y-5">
+              <div class="grid grid-cols-2 gap-4">
+                <button type="button" id="adm-preset-advance" class="p-4 rounded-xl border-2 text-left cursor-pointer ${cfg.planType === 'advance' ? 'border-[#6D0B28] bg-white shadow' : 'border-[#D4AF37]/60'}">
+                  <p class="font-bold text-sm text-[#6D0B28]">🌟 Advance शाही वेबसाईट (सर्व चालू)</p>
+                </button>
+                <button type="button" id="adm-preset-basic" class="p-4 rounded-xl border-2 text-left cursor-pointer ${cfg.planType === 'basic' ? 'border-[#6D0B28] bg-white shadow' : 'border-[#D4AF37]/60'}">
+                  <p class="font-bold text-sm text-[#6D0B28]">📄 Basic साधी वेबसाईट (ऍडव्हान्स फिचर्स लपवा)</p>
+                </button>
+              </div>
+              <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
+                ${toggles.map(t => `
+                  <label class="flex items-center gap-2.5 p-2 rounded-lg border border-[#D4AF37]/40 cursor-pointer">
+                    <input type="checkbox" data-toggle-key="${t.key}" ${cfg[t.key] ? 'checked' : ''} class="w-4 h-4 accent-[#6D0B28]" />
+                    <span>${t.label}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          document.getElementById('adm-preset-advance').addEventListener('click', () => {
+            Object.assign(WEDDING_CONFIG, {
+              planType: 'advance', showSplashCurtain: true, showBackgroundMusic: true, showFallingPetals: true,
+              showCoupleSlider: true, showCountdown: true, showGallery: true, showRSVP: true,
+              showBlessingTicker: true, showCalendarButton: true, showQRCodeCard: true
+            });
+            renderAdminTabContent();
+            renderInvitationView();
+          });
+          document.getElementById('adm-preset-basic').addEventListener('click', () => {
+            Object.assign(WEDDING_CONFIG, {
+              planType: 'basic', showSplashCurtain: false, showBackgroundMusic: false, showFallingPetals: false,
+              showCoupleSlider: false, showCountdown: false, showGallery: false, showRSVP: false,
+              showBlessingTicker: false, showCalendarButton: false, showQRCodeCard: false
+            });
+            curtainOpen = true;
+            stopAudio();
+            renderAdminTabContent();
+            renderInvitationView();
+          });
+          container.querySelectorAll('[data-toggle-key]').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const k = chk.getAttribute('data-toggle-key');
+              WEDDING_CONFIG[k] = chk.checked;
+              renderInvitationView();
+            });
+          });
+        } else if (activeAdminTab === 'details') {
+          container.innerHTML = `
+            <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div><label class="font-bold block mb-1">वराचे नाव (लहान)</label><input id="inp-groomName" value="${cfg.groomName}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div><label class="font-bold block mb-1">वधूचे नाव (लहान)</label><input id="inp-brideName" value="${cfg.brideName}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div><label class="font-bold block mb-1">वराचे पूर्ण नाव</label><input id="inp-groomFullName" value="${cfg.groomFullName}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div><label class="font-bold block mb-1">वधूचे पूर्ण नाव</label><input id="inp-brideFullName" value="${cfg.brideFullName}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div class="sm:col-span-2"><label class="font-bold block mb-1">वराचे पालक व पत्ता</label><input id="inp-groomParents" value="${cfg.groomParents}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div class="sm:col-span-2"><label class="font-bold block mb-1">वधूचे पालक व पत्ता</label><input id="inp-brideParents" value="${cfg.brideParents}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div><label class="font-bold block mb-1">विवाह तारीख</label><input id="inp-weddingDateText" value="${cfg.weddingDateText}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div><label class="font-bold block mb-1">मुहूर्त वेळ</label><input id="inp-weddingMuhuratText" value="${cfg.weddingMuhuratText}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div><label class="font-bold block mb-1">मंगल कार्यालय नाव</label><input id="inp-venueName" value="${cfg.venueName}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div><label class="font-bold block mb-1">निमंत्रक परिवार नाव</label><input id="inp-familySurname" value="${cfg.familySurname}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+              <div class="sm:col-span-2"><label class="font-bold block mb-1">विवाह स्थळ पूर्ण पत्ता</label><input id="inp-venueAddress" value="${cfg.venueAddress}" class="w-full p-2.5 rounded-xl border border-[#D4AF37]" /></div>
+            </div>
+          `;
+          ['groomName','brideName','groomFullName','brideFullName','groomParents','brideParents','weddingDateText','weddingMuhuratText','venueName','familySurname','venueAddress'].forEach(field => {
+            const el = document.getElementById('inp-' + field);
+            if (el) {
+              el.addEventListener('input', () => {
+                WEDDING_CONFIG[field] = el.value;
+                renderInvitationView();
+              });
+            }
+          });
+        } else if (activeAdminTab === 'export') {
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="p-6 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4 flex flex-col justify-between">
+                <div class="space-y-2.5">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6D0B28] text-[#F3DF98] text-xs font-bold">
+                    <i class="fa-solid fa-lock"></i> १. ग्राहकासाठी लॉक केलेला कोड (Client HTML)
+                  </span>
+                  <h4 class="font-royal text-lg font-bold text-[#6D0B28]">ग्राहकाला देण्यासाठी १००% Read-Only लग्नपत्रिका फाईल</h4>
+                  <p class="text-xs leading-relaxed text-[#450518]/85">या फाईलमध्ये कोणताही ऍडमिन पॅनल, ओम चिन्हाची ४-टॅप सिक्रेट सेटिंग किंवा थीम बदलण्याचा पर्याय नसतो.</p>
+                </div>
+                <button type="button" id="adm-dl-locked-client" class="btn-royal-gold w-full py-3.5 px-5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                  <i class="fa-solid fa-file-arrow-down"></i>
+                  <span>ग्राहकाचा लॉक केलेला HTML डाउनलोड करा</span>
+                </button>
+              </div>
+              <div class="p-6 rounded-2xl bg-white border-2 border-[#6D0B28] space-y-4 flex flex-col justify-between">
+                <div class="space-y-2.5">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#450518] text-[#F3DF98] text-xs font-bold">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> २. ऑनलाईन लाईव्ह सेव्ह व मुख्य index.html
+                  </span>
+                  <h4 class="font-royal text-lg font-bold text-[#6D0B28]">Firebase Live Sync + संपूर्ण मुख्य वेबसाईट (२० थीम्स + ऍडमिन पॅनल)</h4>
+                  <p class="text-xs leading-relaxed text-[#450518]/85">वरच्या <strong>"Save (ऑनलाईन लाईव्ह सेव्ह करा)"</strong> बटणावर क्लिक केल्यावर तुमचे सर्व बदल थेट Firebase वर सेव्ह होतात आणि सर्व मोबाईलवर दिसतात.</p>
+                </div>
+                <button type="button" id="adm-save-now-btn" class="w-full py-3.5 px-5 rounded-xl bg-[#1E7E34] text-white border-2 border-[#D4AF37] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span>आत्ताच ऑनलाईन लाईव्ह सेव्ह करा (Save Live)</span>
+                </button>
+              </div>
+            </div>
+          `;
+          const dlClientBtn = document.getElementById('adm-dl-locked-client');
+          if (dlClientBtn) {
+            dlClientBtn.addEventListener('click', () => {
+              const lockedCfg = Object.assign({}, WEDDING_CONFIG, { isDemoMode: false, showThemeSwitcherOnDemo: false });
+              const rawHtml = document.documentElement.outerHTML
+                .replace(/const IS_MASTER_ADMIN_ENABLED = true;/g, 'const IS_MASTER_ADMIN_ENABLED = false;')
+                .replace(/let WEDDING_CONFIG = [\s\S]*?;\n\s*const WEDDING_THEMES/, 'let WEDDING_CONFIG = ' + JSON.stringify(lockedCfg, null, 2) + ';\n      const WEDDING_THEMES');
+              const blob = new Blob(['<!doctype html>\n' + rawHtml], { type: 'text/html;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'shahi-lagnapatrika-client.html';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            });
+          }
+          const saveNowBtn = document.getElementById('adm-save-now-btn');
+          if (saveNowBtn) {
+            saveNowBtn.addEventListener('click', saveToFirebaseLive);
+          }
         }
-      });
+      }
 
-      document.getElementById('adm-gallery-files').addEventListener('change', async (e) => {
-        const files = Array.from(e.target.files || []);
-        for (const f of files) {
-          const url = await uploadToCloudinary(f);
-          WEDDING_CONFIG.galleryImages.unshift({ url, caption: 'शाही विवाह सोहळा क्षण' });
+      if (IS_MASTER_ADMIN_ENABLED) {
+        const closeBtn = document.getElementById('admin-close-btn');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            const modal = document.getElementById('admin-panel-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          });
         }
-      });
+        const saveBtn = document.getElementById('admin-save-live-btn');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', saveToFirebaseLive);
+        }
+        document.querySelectorAll('.adm-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeAdminTab = btn.getAttribute('data-adm-tab');
+            renderAdminTabContent();
+          });
+        });
+      }
 
-      // Initialize from Firebase Realtime Database REST API on Page Load
+      // Initialize App & Load Live Firebase Data
       loadFromFirebaseLive();
     })();
   </script>
