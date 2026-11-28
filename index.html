@@ -850,11 +850,69 @@
         }
       }
 
-      // 1. Direct Cloudinary Upload (POST request)
+      // Smart Client-Side Image Compressor (HTML5 Canvas)
+      function compressImageBeforeUpload(file, maxWidth = 1600, maxHeight = 1600, initialQuality = 0.82) {
+        if (!file || !file.type || !file.type.startsWith('image/') || file.size <= 300 * 1024) {
+          return Promise.resolve(file);
+        }
+        return new Promise((resolve) => {
+          const img = new Image();
+          const objectUrl = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth || height > maxHeight) {
+              const ratio = Math.min(maxWidth / width, maxHeight / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(file);
+              return;
+            }
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const attemptCompress = (q) => {
+              canvas.toBlob((blob) => {
+                if (!blob) {
+                  resolve(file);
+                  return;
+                }
+                if (blob.size > 450 * 1024 && q > 0.65) {
+                  attemptCompress(Number((q - 0.12).toFixed(2)));
+                  return;
+                }
+                const compressedName = file.name.replace(/.[^.]+$/, '') + '.jpg';
+                const compressedFile = new File([blob], compressedName, {
+                  type: 'image/jpeg',
+                  lastModified: Date.now()
+                });
+                resolve(compressedFile.size < file.size ? compressedFile : file);
+              }, 'image/jpeg', q);
+            };
+            attemptCompress(initialQuality);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve(file);
+          };
+          img.src = objectUrl;
+        });
+      }
+
+      // 1. Direct Cloudinary Upload (POST request with Automatic HD Compression)
       async function uploadToCloudinary(file) {
-        showToast('Uploading... (Cloudinary वर फोटो अपलोड होत आहे)', true, false);
+        showToast('Uploading... (फोटो कॉम्प्रेस व अपलोड होत आहे)', true, false);
+        const optimizedFile = await compressImageBeforeUpload(file);
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append('file', optimizedFile);
         formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
 
         const res = await fetch(CLOUDINARY_UPLOAD_URL, {
@@ -863,7 +921,7 @@
         });
         if (!res.ok) throw new Error('Cloudinary upload failed');
         const data = await res.json();
-        showToast('फोटो Cloudinary वर अपलोड झाला! आता Save करा.', false, false);
+        showToast('फोटो कॉम्प्रेस होऊन Cloudinary वर अपलोड झाला! आता Save करा.', false, false);
         return data.secure_url;
       }
 
