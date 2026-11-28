@@ -928,7 +928,7 @@
 ];
     let WEDDING_CONFIG = {
   "invitationType": "birthday",
-  "themeId": "light-mogra-pearl",
+  "themeId": "birthday-light-sky-party",
   "planType": "advance",
   "isDemoMode": false,
   "showThemeSwitcherOnDemo": false,
@@ -945,6 +945,9 @@
   "brandName": "savali creation",
   "brandWhatsapp": "79722 16993",
   "musicUrl": "https://cdn.pixabay.com/download/audio/2022/10/25/audio_243086a076.mp3?filename=indian-classical-flute-shehnai-124008.mp3",
+  "musicName": "पारंपरिक शहनाई व बासरी धून (Default)",
+  "birthdayMusicUrl": "https://res.cloudinary.com/iaivjboj/video/upload/v1795861683/cu0pvlrst8narqporkuw.mp3",
+  "birthdayMusicName": "अनिरुद्धच वाढदिवस.mp3",
   "groomName": "चि. राहुल",
   "groomFullName": "चि. राहुल अशोकराव देशमुख",
   "groomParents": "श्री. अशोकराव व सौ. सुनीता देशमुख यांचे ज्येष्ठ चिरंजीव (मु. पो. कोथरूड, पुणे)",
@@ -992,8 +995,8 @@
   "birthdayPersonName": "चि.अनिरुद्ध ",
   "birthdayPersonFullName": "चि.अनिरुद्ध संतोष पाटील बडवणे ",
   "birthdayAgeText": "१३ वा वाढदिवस ",
-  "birthdayParents": "सौ.भाग्यश्री व श्री.संतोष यांचा लाडका चिरंजीव (जोशी सांगवी नांदेड )",
-  "birthdayMainPhoto": "https://res.cloudinary.com/iaivjboj/image/upload/v1795848240/rxye8frdutqivhb2gjnh.jpg",
+  "birthdayParents": "सौ.भाग्यश्री व श्री.संतोष यांचा लाडका चिरंजीव.जोशी सांगवी नांदेड",
+  "birthdayMainPhoto": "https://res.cloudinary.com/iaivjboj/image/upload/v1795874150/meyhrle4yqaexaeemeyx.jpg",
   "birthdayPhotoBadgeText": "🎂 वाढदिवस सोहळा",
   "birthdayTopBadgeText": "🎉 Birthday Star 🎉",
   "birthdayScheduleTitle": "वाढदिवस सोहळा कार्यक्रम",
@@ -1275,13 +1278,39 @@
         return data.secure_url;
       }
 
+      // 1B. Direct Cloudinary Audio/Music Upload from Gallery/Files
+      async function uploadAudioToCloudinary(file) {
+        showToast('Uploading Music... (गॅलरीतील संगीत अपलोड होत आहे, कृपया थांबा)', true, false);
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+        let res = await fetch('https://api.cloudinary.com/v1_1/iaivjboj/auto/upload', {
+          method: 'POST',
+          body: formData
+        });
+        if (!res.ok) {
+          const retryForm = new FormData();
+          retryForm.append('file', file);
+          retryForm.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+          res = await fetch('https://api.cloudinary.com/v1_1/iaivjboj/video/upload', {
+            method: 'POST',
+            body: retryForm
+          });
+        }
+        if (!res.ok) throw new Error('Cloudinary audio upload failed');
+        const data = await res.json();
+        showToast('संगीत अपलोड झाले! आता वरच्या Save बटणावर क्लिक करा.', false, false);
+        return data.secure_url;
+      }
+
       // 2. Firebase Realtime Database REST API - GET on Page Load
       async function loadFromFirebaseLive() {
         try {
           const res = await fetch(FIREBASE_REST_URL);
           if (res.ok) {
             const data = await res.json();
-            if (data && typeof data === 'object' && data.groomName) {
+            if (data && typeof data === 'object' && (data.groomName || data.birthdayPersonName)) {
               WEDDING_CONFIG = Object.assign({}, WEDDING_CONFIG, data);
               curtainOpen = !WEDDING_CONFIG.showSplashCurtain;
             }
@@ -1314,6 +1343,13 @@
       const audioEl = document.getElementById('shehnai-audio');
       let synthCtx = null;
       let synthTimer = null;
+
+      function getActiveMusicUrl() {
+        const isBday = WEDDING_CONFIG.invitationType === 'birthday';
+        return isBday
+          ? (WEDDING_CONFIG.birthdayMusicUrl || WEDDING_CONFIG.musicUrl)
+          : WEDDING_CONFIG.musicUrl;
+      }
 
       function startShehnaiSynth() {
         try {
@@ -1356,8 +1392,11 @@
       function startAudio() {
         if (!WEDDING_CONFIG.showBackgroundMusic) return;
         isAudioPlaying = true;
-        if (audioEl) {
-          audioEl.src = WEDDING_CONFIG.musicUrl;
+        const activeUrl = getActiveMusicUrl();
+        if (audioEl && activeUrl) {
+          if (audioEl.src !== activeUrl) {
+            audioEl.src = activeUrl;
+          }
           audioEl.play().then(stopShehnaiSynth).catch(startShehnaiSynth);
         } else {
           startShehnaiSynth();
@@ -1604,30 +1643,82 @@
               </div>
             </section>
 
-            <!-- 2B. Photo Slider (Only renders when validSlides.length > 0 — Zero empty boxes) -->
+            <!-- 2B. 3D Coverflow Stacked Photo Slider (Matches Screenshot Style + Auto-Slide + Zero empty boxes) -->
             ${cfg.showCoupleSlider && validSlides.length > 0 && activeSlide ? `
-            <section class="px-5 pt-8 pb-2 reveal-on-scroll">
-              <div class="text-center mb-5">
+            <section class="px-3 pt-8 pb-4 reveal-on-scroll overflow-hidden">
+              <!-- Top Golden Ornamental Scroll Flourish -->
+              <div class="flex flex-col items-center justify-center text-center mb-3">
+                <svg class="w-56 sm:w-64 h-7 mb-2" viewBox="0 0 260 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M130 4C126 11 120 15 112 16C120 17 126 21 130 28C134 21 140 17 148 16C140 15 134 11 130 4Z" fill="${activeTheme.accent}"/>
+                  <path d="M112 16C96 16 88 8 74 8C62 8 56 15 64 20C70 23 78 18 74 14" stroke="${activeTheme.accent}" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M148 16C164 16 172 8 186 8C198 8 204 15 196 20C190 23 182 18 186 14" stroke="${activeTheme.accent}" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M58 16C42 16 34 10 22 12C14 13 12 19 18 22C23 24 28 20 25 17" stroke="${activeTheme.accent}" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M202 16C218 16 226 10 238 12C246 13 248 19 242 22C237 24 232 20 235 17" stroke="${activeTheme.accent}" stroke-width="1.4" stroke-linecap="round"/>
+                  <circle cx="8" cy="16" r="2" fill="${activeTheme.accent}"/>
+                  <circle cx="252" cy="16" r="2" fill="${activeTheme.accent}"/>
+                </svg>
+
                 <p class="text-xs font-semibold tracking-wider opacity-75">${isBirthday ? '🎈 आनंदाचे गोड क्षण 🎂' : 'दोन जीवांचे मधुर मिलन'}</p>
-                <h2 class="font-royal text-2xl sm:text-3xl font-bold mt-1" style="color: ${activeTheme.primary}">${isBirthday ? 'वाढदिवस विशेष फोटो अल्बम' : 'वधू - वर विशेष क्षण'}</h2>
+                <h2 class="font-royal text-2xl sm:text-3xl font-bold tracking-wide mt-1" style="color: ${activeTheme.primary}">${isBirthday ? 'वाढदिवस विशेष क्षण' : 'वधू - वर विशेष क्षण'}</h2>
               </div>
-              <div class="rounded-2xl p-2.5 overflow-hidden relative" style="${cardFrameCss}">
-                <div class="relative aspect-[4/5] rounded-xl overflow-hidden bg-black/5">
-                  <img id="couple-slider-img" src="${activeSlide.url}" alt="${activeSlide.caption || ''}" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-all duration-700 cursor-pointer" />
-                  ${activeSlide.caption ? `
-                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 text-center">
-                    <p id="couple-slider-cap" class="font-royal text-base sm:text-lg font-bold text-white">${activeSlide.caption}</p>
-                  </div>
-                  ` : ''}
-                  ${validSlides.length > 1 ? `
-                  <button id="couple-slide-prev" type="button" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border flex items-center justify-center shadow-lg cursor-pointer" style="background-color: ${activeTheme.primary}CC; color: #FFFFFF; border-color: ${activeTheme.accent}">
-                    <i class="fa-solid fa-chevron-left text-xs"></i>
-                  </button>
-                  <button id="couple-slide-next" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border flex items-center justify-center shadow-lg cursor-pointer" style="background-color: ${activeTheme.primary}CC; color: #FFFFFF; border-color: ${activeTheme.accent}">
-                    <i class="fa-solid fa-chevron-right text-xs"></i>
-                  </button>
-                  ` : ''}
-                </div>
+
+              <!-- 3D Perspective Coverflow Stage -->
+              <div id="coverflow-stage" class="relative w-full h-[340px] sm:h-[380px] my-2 select-none" style="perspective: 1200px; transform-style: preserve-3d;">
+                ${validSlides.map((slide, idx) => {
+                  const st = computeCoverflowStyle(idx, safeSlideIndex, validSlides.length);
+                  return `
+                    <div
+                      data-cf-idx="${idx}"
+                      class="coverflow-slide-card absolute left-1/2 top-1/2 w-[66%] max-w-[255px] aspect-[3.8/5] rounded-2xl overflow-hidden cursor-pointer border"
+                      style="transform: ${st.transform}; z-index: ${st.zIndex}; opacity: ${st.opacity}; filter: ${st.filter}; box-shadow: ${st.boxShadow}; pointer-events: ${st.pointerEvents}; border-color: ${activeTheme.accent}66; background-color: ${activeTheme.cardBg}; transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease, filter 0.75s ease, box-shadow 0.75s ease;"
+                    >
+                      <img src="${slide.url}" alt="${slide.caption || ''}" referrerpolicy="no-referrer" class="w-full h-full object-cover select-none" />
+                      <div data-cf-cap="${idx}" class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pt-6 pb-3 text-center transition-opacity duration-500" style="opacity: ${idx === safeSlideIndex && slide.caption ? '1' : '0'}">
+                        <p class="font-royal text-sm sm:text-base font-bold text-white drop-shadow">${slide.caption || ''}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Slide Counter (e.g. 1 / 4) & Navigation Controls -->
+              <div class="flex items-center justify-center gap-4 mt-2">
+                ${validSlides.length > 1 ? `
+                <button id="couple-slide-prev" type="button" aria-label="मागील फोटो" class="w-8 h-8 rounded-full border flex items-center justify-center cursor-pointer transition-transform active:scale-90" style="border-color: ${activeTheme.accent}88; color: ${activeTheme.primary}; background-color: ${activeTheme.cardSurface}">
+                  <i class="fa-solid fa-chevron-left text-[11px]"></i>
+                </button>
+                ` : ''}
+                <span id="coverflow-counter-text" class="text-sm sm:text-base font-medium tracking-[0.22em]" style="color: ${activeTheme.primary}">
+                  ${safeSlideIndex + 1} / ${validSlides.length}
+                </span>
+                ${validSlides.length > 1 ? `
+                <button id="couple-slide-next" type="button" aria-label="पुढील फोटो" class="w-8 h-8 rounded-full border flex items-center justify-center cursor-pointer transition-transform active:scale-90" style="border-color: ${activeTheme.accent}88; color: ${activeTheme.primary}; background-color: ${activeTheme.cardSurface}">
+                  <i class="fa-solid fa-chevron-right text-[11px]"></i>
+                </button>
+                ` : ''}
+              </div>
+
+              <!-- Bottom Ornamental Corner & Center Scroll Flourish -->
+              <div class="flex items-center justify-between px-2 mt-4 opacity-85">
+                <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M4 44V12C4 7.58 7.58 4 12 4H44" stroke="${activeTheme.accent}" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M9 38V14C9 11.24 11.24 9 14 9H38" stroke="${activeTheme.accent}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2 2"/>
+                  <path d="M14 22C14 16 16 14 22 14" stroke="${activeTheme.accent}" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="14" cy="14" r="2" fill="${activeTheme.accent}"/>
+                </svg>
+
+                <svg class="w-36 sm:w-44 h-7" viewBox="0 0 180 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M90 3C86 10 81 14 73 15C81 16 86 20 90 26C94 20 99 16 107 15C99 14 94 10 90 3Z" fill="${activeTheme.accent}"/>
+                  <path d="M73 15C58 15 48 8 34 10C24 11 20 18 28 21C34 23 40 18 36 14" stroke="${activeTheme.accent}" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M107 15C122 15 132 8 146 10C156 11 160 18 152 21C146 23 140 18 144 14" stroke="${activeTheme.accent}" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+
+                <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M44 44V12C44 7.58 40.42 4 36 4H4" stroke="${activeTheme.accent}" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M39 38V14C39 11.24 36.76 9 34 9H10" stroke="${activeTheme.accent}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2 2"/>
+                  <path d="M34 22C34 16 32 14 26 14" stroke="${activeTheme.accent}" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="34" cy="14" r="2" fill="${activeTheme.accent}"/>
+                </svg>
               </div>
             </section>
             ` : ''}
@@ -2013,26 +2104,69 @@
           });
         }
 
-        // Slider Controls
+        // 3D Coverflow Slider Controls, Card Tap & Touch Swipe
         const prevSlide = document.getElementById('couple-slide-prev');
         const nextSlide = document.getElementById('couple-slide-next');
         if (prevSlide && validSlides.length > 1) {
           prevSlide.addEventListener('click', () => {
             currentSlide = (currentSlide - 1 + validSlides.length) % validSlides.length;
-            renderInvitationView();
+            updateCoverFlowSliderDOM();
           });
         }
         if (nextSlide && validSlides.length > 1) {
           nextSlide.addEventListener('click', () => {
             currentSlide = (currentSlide + 1) % validSlides.length;
-            renderInvitationView();
+            updateCoverFlowSliderDOM();
           });
         }
 
-        // Gallery Lightbox
         const lbModal = document.getElementById('lightbox-modal');
         const lbImg = document.getElementById('lightbox-img');
         const lbCap = document.getElementById('lightbox-caption');
+
+        document.querySelectorAll('.coverflow-slide-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const clickedIdx = Number(card.getAttribute('data-cf-idx'));
+            const safeActive = validSlides.length > 0 ? (currentSlide % validSlides.length) : 0;
+            if (clickedIdx === safeActive) {
+              const item = validSlides[clickedIdx];
+              if (item && lbModal && lbImg && lbCap) {
+                lbImg.src = item.url;
+                lbCap.textContent = item.caption || '';
+                lbModal.classList.remove('hidden');
+                lbModal.classList.add('flex');
+              }
+            } else {
+              currentSlide = clickedIdx;
+              updateCoverFlowSliderDOM();
+            }
+          });
+        });
+
+        const cfStage = document.getElementById('coverflow-stage');
+        if (cfStage && validSlides.length > 1) {
+          let touchStartX = 0;
+          cfStage.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) {
+              touchStartX = e.touches[0].clientX;
+            }
+          }, { passive: true });
+          cfStage.addEventListener('touchend', (e) => {
+            if (e.changedTouches && e.changedTouches[0]) {
+              const deltaX = e.changedTouches[0].clientX - touchStartX;
+              if (Math.abs(deltaX) > 36) {
+                if (deltaX < 0) {
+                  currentSlide = (currentSlide + 1) % validSlides.length;
+                } else {
+                  currentSlide = (currentSlide - 1 + validSlides.length) % validSlides.length;
+                }
+                updateCoverFlowSliderDOM();
+              }
+            }
+          }, { passive: true });
+        }
+
+        // Gallery Lightbox
         document.querySelectorAll('[data-gallery-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
             const item = validGallery[Number(btn.getAttribute('data-gallery-idx'))];
@@ -2156,19 +2290,117 @@
 
       setInterval(updateCountdownDisplay, 1000);
 
-      // Auto-Advance Slider
+      // 3D Coverflow Style Calculator & Live DOM Transition Updater
+      function computeCoverflowStyle(idx, activeIdx, total) {
+        let diff = 0;
+        if (total === 2) {
+          diff = idx === activeIdx ? 0 : 1;
+        } else if (total >= 3) {
+          diff = idx - activeIdx;
+          const half = Math.floor(total / 2);
+          if (diff > half) diff -= total;
+          if (diff < -half) diff += total;
+        }
+
+        if (diff === 0) {
+          return {
+            transform: 'translate3d(-50%, -50%, 0px) rotateY(0deg) rotateZ(0deg) scale(1)',
+            zIndex: 30,
+            opacity: 1,
+            filter: 'grayscale(0%) brightness(1)',
+            boxShadow: '0 22px 45px -12px rgba(0,0,0,0.42)',
+            pointerEvents: 'auto'
+          };
+        }
+        if (diff === 1) {
+          return {
+            transform: 'translate3d(-10%, -50%, -85px) rotateY(-24deg) rotateZ(2deg) scale(0.85)',
+            zIndex: 20,
+            opacity: 0.94,
+            filter: 'grayscale(22%) brightness(0.92)',
+            boxShadow: '0 14px 28px -8px rgba(0,0,0,0.28)',
+            pointerEvents: 'auto'
+          };
+        }
+        if (diff === -1) {
+          return {
+            transform: 'translate3d(-90%, -50%, -85px) rotateY(24deg) rotateZ(-2deg) scale(0.85)',
+            zIndex: 20,
+            opacity: 0.94,
+            filter: 'grayscale(22%) brightness(0.92)',
+            boxShadow: '0 14px 28px -8px rgba(0,0,0,0.28)',
+            pointerEvents: 'auto'
+          };
+        }
+        if (diff === 2) {
+          return {
+            transform: 'translate3d(15%, -50%, -175px) rotateY(-34deg) rotateZ(3.5deg) scale(0.71)',
+            zIndex: 10,
+            opacity: 0.55,
+            filter: 'grayscale(35%) brightness(0.84)',
+            boxShadow: '0 10px 20px -8px rgba(0,0,0,0.2)',
+            pointerEvents: 'auto'
+          };
+        }
+        if (diff === -2) {
+          return {
+            transform: 'translate3d(-115%, -50%, -175px) rotateY(34deg) rotateZ(-3.5deg) scale(0.71)',
+            zIndex: 10,
+            opacity: 0.55,
+            filter: 'grayscale(35%) brightness(0.84)',
+            boxShadow: '0 10px 20px -8px rgba(0,0,0,0.2)',
+            pointerEvents: 'auto'
+          };
+        }
+        return {
+          transform: 'translate3d(-50%, -50%, -260px) scale(0.55)',
+          zIndex: 1,
+          opacity: 0,
+          filter: 'grayscale(50%) brightness(0.75)',
+          boxShadow: 'none',
+          pointerEvents: 'none'
+        };
+      }
+
+      function updateCoverFlowSliderDOM() {
+        const isBirthday = WEDDING_CONFIG.invitationType === 'birthday';
+        const rawList = isBirthday ? (WEDDING_CONFIG.birthdayPhotos || []) : (WEDDING_CONFIG.couplePhotos || []);
+        const validList = rawList.filter(p => p && p.url && String(p.url).trim() !== '');
+        if (validList.length === 0) return;
+
+        const safeActive = currentSlide % validList.length;
+        document.querySelectorAll('.coverflow-slide-card').forEach(card => {
+          const idx = Number(card.getAttribute('data-cf-idx'));
+          const st = computeCoverflowStyle(idx, safeActive, validList.length);
+          card.style.transform = st.transform;
+          card.style.zIndex = String(st.zIndex);
+          card.style.opacity = String(st.opacity);
+          card.style.filter = st.filter;
+          card.style.boxShadow = st.boxShadow;
+          card.style.pointerEvents = st.pointerEvents;
+
+          const capOverlay = card.querySelector('[data-cf-cap]');
+          if (capOverlay) {
+            const hasCap = validList[idx] && validList[idx].caption && String(validList[idx].caption).trim() !== '';
+            capOverlay.style.opacity = (idx === safeActive && hasCap) ? '1' : '0';
+          }
+        });
+
+        const counterEl = document.getElementById('coverflow-counter-text');
+        if (counterEl) {
+          counterEl.textContent = (safeActive + 1) + ' / ' + validList.length;
+        }
+      }
+
+      // Auto-Advance 3D Coverflow Slider every 3.2 seconds
       setInterval(() => {
         const isBirthday = WEDDING_CONFIG.invitationType === 'birthday';
         const rawList = isBirthday ? (WEDDING_CONFIG.birthdayPhotos || []) : (WEDDING_CONFIG.couplePhotos || []);
         const validList = rawList.filter(p => p && p.url && String(p.url).trim() !== '');
         if (!WEDDING_CONFIG.showCoupleSlider || validList.length <= 1) return;
         currentSlide = (currentSlide + 1) % validList.length;
-        const img = document.getElementById('couple-slider-img');
-        const cap = document.getElementById('couple-slider-cap');
-        const slide = validList[currentSlide];
-        if (img && slide) img.src = slide.url;
-        if (cap && slide) cap.textContent = slide.caption || '';
-      }, 3800);
+        updateCoverFlowSliderDOM();
+      }, 3200);
 
       // ========================================================================
       // FULL-SCREEN 5-TAB ADMIN PANEL LOGIC (Supports Wedding + Birthday & Zero Empty Boxes)
@@ -2207,25 +2439,102 @@
         `;
 
         if (activeAdminTab === 'photos') {
-          const validCouple = (cfg.couplePhotos || []).filter(p => p && p.url && String(p.url).trim() !== '');
-          const validBdaySlides = (cfg.birthdayPhotos || []).filter(p => p && p.url && String(p.url).trim() !== '');
-          const validGal = (cfg.galleryImages || []).filter(p => p && p.url && String(p.url).trim() !== '');
+          if (!Array.isArray(cfg.couplePhotos)) cfg.couplePhotos = [];
+          if (!Array.isArray(cfg.birthdayPhotos)) cfg.birthdayPhotos = [];
+          if (!Array.isArray(cfg.galleryImages)) cfg.galleryImages = [];
+
+          const adminCouple = cfg.couplePhotos;
+          const adminBdaySlides = cfg.birthdayPhotos;
+          const adminGal = cfg.galleryImages;
+          const activeSongName = isBirthday
+            ? (cfg.birthdayMusicName || 'वाढदिवस आनंद सोहळा संगीत (Default)')
+            : (cfg.musicName || 'पारंपरिक शहनाई व बासरी धून (Default)');
+          const activeSongUrl = isBirthday
+            ? (cfg.birthdayMusicUrl || cfg.musicUrl || '')
+            : (cfg.musicUrl || '');
+
+          const musicControlCardHtml = `
+            <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="font-royal text-lg font-bold text-[#6D0B28]">
+                    🎵 ${isBirthday ? 'वाढदिवस पेज' : 'लग्नपत्रिका पेज'} बॅकग्राउंड संगीत (गॅलरीतून गाणे लावा किंवा बंद करा)
+                  </h4>
+                  <p class="text-xs text-[#450518]/75">
+                    तुमच्या मोबाईल गॅलरी किंवा फाईलमधून कोणतेही आवडते गाणे (MP3 / Audio) निवडा किंवा संगीत पूर्णपणे बंद ठेवा.
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="adm-music-on-btn" class="px-4 py-2 rounded-xl text-xs font-bold border-2 cursor-pointer flex items-center gap-1.5 ${cfg.showBackgroundMusic ? 'bg-[#1E7E34] text-white border-[#D4AF37] shadow' : 'bg-[#FFF8EE] text-[#450518] border-[#D4AF37]/50'}">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>संगीत चालू (ON)</span>
+                  </button>
+                  <button type="button" id="adm-music-off-btn" class="px-4 py-2 rounded-xl text-xs font-bold border-2 cursor-pointer flex items-center gap-1.5 ${!cfg.showBackgroundMusic ? 'bg-red-700 text-white border-[#D4AF37] shadow' : 'bg-[#FFF8EE] text-[#450518] border-[#D4AF37]/50'}">
+                    <i class="fa-solid fa-volume-xmark"></i>
+                    <span>संगीत बंद करा (OFF)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <p class="text-xs font-bold text-[#6D0B28]">
+                      सध्याची स्थिती: ${cfg.showBackgroundMusic ? '<span class="text-[#1E7E34]">🔊 संगीत चालू आहे</span>' : '<span class="text-red-700">🔇 संगीत बंद केले आहे</span>'}
+                    </p>
+                    <p class="text-xs text-[#450518]">
+                      🎵 निवडलेले गाणे: <strong>${activeSongName}</strong>
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="btn-royal-gold px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-2 shadow">
+                      <i class="fa-solid fa-music"></i>
+                      <span>📂 गॅलरीतून / मोबाईलमधून गाणे निवडा</span>
+                      <input type="file" id="adm-pick-music-file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg" class="hidden" />
+                    </label>
+                    <button type="button" id="adm-test-music-btn" class="px-3.5 py-2.5 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer">
+                      ${isAudioPlaying ? '⏸️ संगीत थांबवा' : '▶️ गाणे वाजवून तपासा'}
+                    </button>
+                    <button type="button" id="adm-reset-music-btn" class="px-3 py-2.5 rounded-xl bg-white border border-[#D4AF37] text-[#6D0B28] text-xs font-bold cursor-pointer">
+                      🔄 डिफॉल्ट संगीत
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="text-[11px] font-bold text-[#6D0B28] block mb-1">किंवा थेट MP3 / Audio लिंक पेस्ट करा:</label>
+                  <input type="text" id="adm-music-url-inp" value="${activeSongUrl}" placeholder="https://.../song.mp3" class="w-full px-3 py-1.5 text-xs rounded-lg border border-[#D4AF37] bg-white" />
+                </div>
+              </div>
+            </div>
+          `;
 
           container.innerHTML = modeSelectorBanner + `
             <div class="space-y-6">
+              ${musicControlCardHtml}
+
               ${isBirthday ? `
               <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
-                <h4 class="font-royal text-lg font-bold text-[#6D0B28]">१. वाढदिवस मुख्य फोटो व त्यावरील नाव (Auto HD Compress)</h4>
+                <h4 class="font-royal text-lg font-bold text-[#6D0B28]">१. वाढदिवस मुख्य फोटो Box व त्यावरील नाव (Auto HD Compress)</h4>
                 <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex flex-wrap items-center gap-4">
-                  ${cfg.birthdayMainPhoto ? `<img src="${cfg.birthdayMainPhoto}" class="w-24 h-24 rounded-full object-cover border-2 border-[#6D0B28]" />` : ''}
+                  ${cfg.birthdayMainPhoto ? `
+                    <img src="${cfg.birthdayMainPhoto}" class="w-24 h-24 rounded-full object-cover border-2 border-[#6D0B28]" />
+                  ` : `
+                    <label class="w-24 h-24 rounded-full border-2 border-dashed border-[#6D0B28] bg-white flex flex-col items-center justify-center text-center p-2 cursor-pointer text-[#6D0B28] hover:bg-[#FDF0DC]">
+                      <i class="fa-solid fa-plus-circle text-lg"></i>
+                      <span class="text-[10px] font-bold leading-tight mt-1">नवीन फोटो Box जोडा</span>
+                      <input type="file" id="adm-pick-bday-main-empty" accept="image/*" class="hidden" />
+                    </label>
+                  `}
                   <div class="space-y-2 flex-1 min-w-[220px]">
                     <p class="font-bold text-xs text-[#6D0B28]">${cfg.birthdayPersonName || 'वाढदिवस विशेष व्यक्ती'} मुख्य फोटो</p>
                     <div class="flex flex-wrap items-center gap-2">
                       <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
-                        गॅलरीतून मुख्य फोटो निवडा
+                        ${cfg.birthdayMainPhoto ? 'गॅलरीतून मुख्य फोटो बदला' : '+ नवीन मुख्य फोटो Box जोडा (गॅलरीतून निवडा)'}
                         <input type="file" id="adm-pick-bday-main" accept="image/*" class="hidden" />
                       </label>
-                      ${cfg.birthdayMainPhoto ? `<button type="button" id="adm-del-bday-main" class="px-3 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">फोटो काढा (बॉक्स लपवा)</button>` : ''}
+                      ${cfg.birthdayMainPhoto ? `<button type="button" id="adm-del-bday-main" class="px-3 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">फोटो Box काढा</button>` : ''}
                     </div>
                     <div class="pt-2">
                       <label class="font-bold text-[11px] text-[#6D0B28] block mb-1">मुख्य फोटोवरील नाव / टॅग बदला (उदा. 🎂 वाढदिवस सोहळा किंवा नाव):</label>
@@ -2238,43 +2547,81 @@
               <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 class="font-royal text-lg font-bold text-[#6D0B28]">२. वाढदिवस स्लाईडर फोटो व त्यावरील नाव (${validBdaySlides.length})</h4>
-                    <p class="text-xs text-[#450518]/75">प्रत्येक फोटोखालील बॉक्समध्ये त्या फोटोवर दिसणारे नाव / कॅप्शन बदलता येते.</p>
+                    <h4 class="font-royal text-lg font-bold text-[#6D0B28]">२. वाढदिवस स्लाईडर फोटो Box व त्यावरील नाव (एकूण Box: ${adminBdaySlides.length})</h4>
+                    <p class="text-xs text-[#450518]/75">नवीन फोटो Box जोडण्यासाठी "+ नवीन फोटो Box जोडा" वर क्लिक करा. रिकामे Box मुख्य पत्रिकेत दिसत नाहीत.</p>
                   </div>
-                  <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
-                    + गॅलरीतून वाढदिवस स्लाईडर फोटो जोडा
-                    <input type="file" id="adm-pick-bday-slides" accept="image/*" multiple class="hidden" />
-                  </label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="adm-add-bday-slide-box" class="px-4 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] border border-[#D4AF37] text-xs font-bold cursor-pointer">
+                      + नवीन फोटो Box जोडा
+                    </button>
+                    <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
+                      📂 गॅलरीतून थेट फोटो निवडा
+                      <input type="file" id="adm-pick-bday-slides" accept="image/*" multiple class="hidden" />
+                    </label>
+                  </div>
                 </div>
-                ${validBdaySlides.length > 0 ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  ${validBdaySlides.map((p, idx) => `
-                    <div class="p-2.5 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2">
-                      <img src="${p.url}" class="w-full aspect-[4/5] object-cover rounded-lg" />
+                  ${adminBdaySlides.map((p, idx) => `
+                    <div class="p-2.5 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2 flex flex-col justify-between">
+                      ${p && p.url ? `
+                        <div class="relative aspect-[4/5] rounded-lg overflow-hidden bg-black">
+                          <img src="${p.url}" class="w-full h-full object-cover" />
+                          <span class="absolute top-2 left-2 bg-[#6D0B28] text-[#F3DF98] text-[10px] font-bold px-2 py-0.5 rounded">Box ${idx + 1}</span>
+                        </div>
+                      ` : `
+                        <label class="aspect-[4/5] rounded-lg border-2 border-dashed border-[#6D0B28] bg-white flex flex-col items-center justify-center text-center p-3 cursor-pointer hover:bg-[#FDF0DC]">
+                          <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#6D0B28] mb-1.5"></i>
+                          <span class="text-xs font-bold text-[#6D0B28]">📷 या Box मध्ये गॅलरीतून फोटो निवडा</span>
+                          <span class="text-[10px] text-[#450518]/70 mt-1">(Box ${idx + 1})</span>
+                          <input type="file" data-rep-bday-slide="${idx}" accept="image/*" class="hidden" />
+                        </label>
+                      `}
                       <div>
-                        <label class="text-[10px] font-bold text-[#6D0B28] block mb-0.5">फोटोवरील नाव बदला:</label>
-                        <input type="text" data-cap-bday-slide="${idx}" value="${p.caption || ''}" placeholder="फोटोवरील नाव / मजकूर" class="w-full px-2 py-1 text-xs rounded border border-[#D4AF37] bg-white" />
+                        <label class="text-[10px] font-bold text-[#6D0B28] block mb-0.5">✏️ फोटोवरील नाव बदला:</label>
+                        <input type="text" data-cap-bday-slide="${idx}" value="${(p && p.caption) || ''}" placeholder="फोटोवरील नाव / मजकूर" class="w-full px-2 py-1 text-xs rounded border border-[#D4AF37] bg-white" />
                       </div>
-                      <button type="button" data-del-bday-slide="${idx}" class="w-full py-1 rounded bg-red-700 text-white text-xs font-bold cursor-pointer">काढून टाका</button>
+                      <div class="flex items-center gap-1.5">
+                        <label class="flex-1 py-1.5 px-2 rounded bg-[#6D0B28] text-[#F3DF98] text-[11px] font-bold text-center cursor-pointer">
+                          ${p && p.url ? 'फोटो बदला' : 'फोटो निवडा'}
+                          <input type="file" data-rep-bday-slide="${idx}" accept="image/*" class="hidden" />
+                        </label>
+                        <button type="button" data-del-bday-slide="${idx}" class="py-1.5 px-2.5 rounded bg-red-700 text-white text-[11px] font-bold cursor-pointer" title="Box काढून टाका">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </div>
                     </div>
                   `).join('')}
+                  <button type="button" id="adm-add-bday-slide-card" class="p-4 rounded-xl border-2 border-dashed border-[#6D0B28] bg-[#FFF8EE]/70 hover:bg-[#FDF0DC] flex flex-col items-center justify-center text-center gap-2 min-h-[210px] cursor-pointer">
+                    <span class="w-11 h-11 rounded-full bg-[#6D0B28] text-[#F3DF98] flex items-center justify-center text-lg shadow">
+                      <i class="fa-solid fa-plus"></i>
+                    </span>
+                    <span class="font-bold text-xs text-[#6D0B28]">+ नवीन फोटो Box जोडा</span>
+                    <span class="text-[10px] text-[#450518]/75">नवीन स्लाईडर फोटो Box तयार करा</span>
+                  </button>
                 </div>
-                ` : `<p class="text-xs text-[#6D0B28] font-semibold">सध्या एकही स्लाईडर फोटो जोडलेला नाही (पत्रिकेत रिकामा बॉक्स दिसणार नाही).</p>`}
               </div>
               ` : `
               <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
-                <h4 class="font-royal text-lg font-bold text-[#6D0B28]">१. नवरदेव आणि नवरीचे मुख्य फोटो व फोटोवरील नाव (Auto HD Compress)</h4>
+                <h4 class="font-royal text-lg font-bold text-[#6D0B28]">१. नवरदेव आणि नवरीचे मुख्य फोटो Box व फोटोवरील नाव (Auto HD Compress)</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
-                    ${cfg.groomPhoto ? `<img src="${cfg.groomPhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />` : ''}
+                    ${cfg.groomPhoto ? `
+                      <img src="${cfg.groomPhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
+                    ` : `
+                      <label class="w-20 h-20 rounded-full border-2 border-dashed border-[#6D0B28] bg-white flex flex-col items-center justify-center text-center p-1.5 cursor-pointer text-[#6D0B28]">
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span class="text-[9px] font-bold mt-0.5">नवीन फोटो</span>
+                        <input type="file" id="adm-pick-groom-empty" accept="image/*" class="hidden" />
+                      </label>
+                    `}
                     <div class="space-y-1.5 flex-1">
-                      <p class="font-bold text-xs text-[#6D0B28]">नवरदेवाचा फोटो (${cfg.groomName})</p>
+                      <p class="font-bold text-xs text-[#6D0B28]">नवरदेवाचा फोटो Box (${cfg.groomName})</p>
                       <div class="flex flex-wrap gap-1.5">
                         <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
-                          गॅलरीतून फोटो निवडा
+                          ${cfg.groomPhoto ? 'गॅलरीतून फोटो बदला' : '+ नवीन फोटो जोडा'}
                           <input type="file" id="adm-pick-groom" accept="image/*" class="hidden" />
                         </label>
-                        ${cfg.groomPhoto ? `<button type="button" id="adm-del-groom" class="px-2.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">काढा</button>` : ''}
+                        ${cfg.groomPhoto ? `<button type="button" id="adm-del-groom" class="px-2.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">Box काढा</button>` : ''}
                       </div>
                       <div class="pt-1">
                         <label class="text-[10px] font-bold text-[#6D0B28] block">फोटोवरील टॅग / नाव:</label>
@@ -2283,15 +2630,23 @@
                     </div>
                   </div>
                   <div class="p-4 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] flex items-center gap-4">
-                    ${cfg.bridePhoto ? `<img src="${cfg.bridePhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />` : ''}
+                    ${cfg.bridePhoto ? `
+                      <img src="${cfg.bridePhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-[#6D0B28]" />
+                    ` : `
+                      <label class="w-20 h-20 rounded-full border-2 border-dashed border-[#6D0B28] bg-white flex flex-col items-center justify-center text-center p-1.5 cursor-pointer text-[#6D0B28]">
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span class="text-[9px] font-bold mt-0.5">नवीन फोटो</span>
+                        <input type="file" id="adm-pick-bride-empty" accept="image/*" class="hidden" />
+                      </label>
+                    `}
                     <div class="space-y-1.5 flex-1">
-                      <p class="font-bold text-xs text-[#6D0B28]">नवरीचा फोटो (${cfg.brideName})</p>
+                      <p class="font-bold text-xs text-[#6D0B28]">नवरीचा फोटो Box (${cfg.brideName})</p>
                       <div class="flex flex-wrap gap-1.5">
                         <label class="px-3.5 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] text-xs font-bold cursor-pointer inline-block">
-                          गॅलरीतून फोटो निवडा
+                          ${cfg.bridePhoto ? 'गॅलरीतून फोटो बदला' : '+ नवीन फोटो जोडा'}
                           <input type="file" id="adm-pick-bride" accept="image/*" class="hidden" />
                         </label>
-                        ${cfg.bridePhoto ? `<button type="button" id="adm-del-bride" class="px-2.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">काढा</button>` : ''}
+                        ${cfg.bridePhoto ? `<button type="button" id="adm-del-bride" class="px-2.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">Box काढा</button>` : ''}
                       </div>
                       <div class="pt-1">
                         <label class="text-[10px] font-bold text-[#6D0B28] block">फोटोवरील टॅग / नाव:</label>
@@ -2305,63 +2660,207 @@
               <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 class="font-royal text-lg font-bold text-[#6D0B28]">२. कपल फोटो स्लाईडर व त्यावरील नाव (${validCouple.length})</h4>
-                    <p class="text-xs text-[#450518]/75">प्रत्येक फोटोखालील बॉक्समध्ये फोटोवर दिसणारे नाव / कॅप्शन बदलता येते.</p>
+                    <h4 class="font-royal text-lg font-bold text-[#6D0B28]">२. कपल फोटो स्लाईडर Box व त्यावरील नाव (एकूण Box: ${adminCouple.length})</h4>
+                    <p class="text-xs text-[#450518]/75">नवीन फोटो Box जोडण्यासाठी "+ नवीन फोटो Box जोडा" वर क्लिक करा. प्रत्येक फोटोवरील नावही बदलता येते.</p>
                   </div>
-                  <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
-                    + गॅलरीतून नवीन कपल फोटो जोडा
-                    <input type="file" id="adm-pick-couple" accept="image/*" multiple class="hidden" />
-                  </label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="adm-add-couple-box" class="px-4 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] border border-[#D4AF37] text-xs font-bold cursor-pointer">
+                      + नवीन फोटो Box जोडा
+                    </button>
+                    <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
+                      📂 गॅलरीतून थेट कपल फोटो निवडा
+                      <input type="file" id="adm-pick-couple" accept="image/*" multiple class="hidden" />
+                    </label>
+                  </div>
                 </div>
-                ${validCouple.length > 0 ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  ${validCouple.map((p, idx) => `
-                    <div class="p-2.5 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2">
-                      <img src="${p.url}" class="w-full aspect-[4/5] object-cover rounded-lg" />
+                  ${adminCouple.map((p, idx) => `
+                    <div class="p-2.5 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2 flex flex-col justify-between">
+                      ${p && p.url ? `
+                        <div class="relative aspect-[4/5] rounded-lg overflow-hidden bg-black">
+                          <img src="${p.url}" class="w-full h-full object-cover" />
+                          <span class="absolute top-2 left-2 bg-[#6D0B28] text-[#F3DF98] text-[10px] font-bold px-2 py-0.5 rounded">Box ${idx + 1}</span>
+                        </div>
+                      ` : `
+                        <label class="aspect-[4/5] rounded-lg border-2 border-dashed border-[#6D0B28] bg-white flex flex-col items-center justify-center text-center p-3 cursor-pointer hover:bg-[#FDF0DC]">
+                          <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#6D0B28] mb-1.5"></i>
+                          <span class="text-xs font-bold text-[#6D0B28]">📷 या Box मध्ये गॅलरीतून फोटो निवडा</span>
+                          <span class="text-[10px] text-[#450518]/70 mt-1">(Box ${idx + 1})</span>
+                          <input type="file" data-rep-couple="${idx}" accept="image/*" class="hidden" />
+                        </label>
+                      `}
                       <div>
-                        <label class="text-[10px] font-bold text-[#6D0B28] block mb-0.5">फोटोवरील नाव बदला:</label>
-                        <input type="text" data-cap-couple="${idx}" value="${p.caption || ''}" placeholder="फोटोवरील नाव / मजकूर" class="w-full px-2 py-1 text-xs rounded border border-[#D4AF37] bg-white" />
+                        <label class="text-[10px] font-bold text-[#6D0B28] block mb-0.5">✏️ फोटोवरील नाव बदला:</label>
+                        <input type="text" data-cap-couple="${idx}" value="${(p && p.caption) || ''}" placeholder="फोटोवरील नाव / मजकूर" class="w-full px-2 py-1 text-xs rounded border border-[#D4AF37] bg-white" />
                       </div>
-                      <button type="button" data-del-couple="${idx}" class="w-full py-1 rounded bg-red-700 text-white text-xs font-bold cursor-pointer">काढून टाका</button>
+                      <div class="flex items-center gap-1.5">
+                        <label class="flex-1 py-1.5 px-2 rounded bg-[#6D0B28] text-[#F3DF98] text-[11px] font-bold text-center cursor-pointer">
+                          ${p && p.url ? 'फोटो बदला' : 'फोटो निवडा'}
+                          <input type="file" data-rep-couple="${idx}" accept="image/*" class="hidden" />
+                        </label>
+                        <button type="button" data-del-couple="${idx}" class="py-1.5 px-2.5 rounded bg-red-700 text-white text-[11px] font-bold cursor-pointer" title="Box काढून टाका">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </div>
                     </div>
                   `).join('')}
+                  <button type="button" id="adm-add-couple-card" class="p-4 rounded-xl border-2 border-dashed border-[#6D0B28] bg-[#FFF8EE]/70 hover:bg-[#FDF0DC] flex flex-col items-center justify-center text-center gap-2 min-h-[210px] cursor-pointer">
+                    <span class="w-11 h-11 rounded-full bg-[#6D0B28] text-[#F3DF98] flex items-center justify-center text-lg shadow">
+                      <i class="fa-solid fa-plus"></i>
+                    </span>
+                    <span class="font-bold text-xs text-[#6D0B28]">+ नवीन फोटो Box जोडा</span>
+                    <span class="text-[10px] text-[#450518]/75">नवीन कपल स्लाईडर Box तयार करा</span>
+                  </button>
                 </div>
-                ` : `<p class="text-xs text-[#6D0B28] font-semibold">सध्या एकही कपल स्लाईडर फोटो नाही (पत्रिकेत रिकामा बॉक्स दिसणार नाही).</p>`}
               </div>
               `}
 
               <div class="p-5 rounded-2xl bg-white border-2 border-[#D4AF37] space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 class="font-royal text-lg font-bold text-[#6D0B28]">३. स्नेहचित्रे फोटो गॅलरी व फोटोवरील नाव (${validGal.length})</h4>
-                    <p class="text-xs text-[#450518]/75">प्रत्येक फोटोखालील बॉक्समधून त्या फोटोवर येणारे नाव बदलता किंवा काढता येते.</p>
+                    <h4 class="font-royal text-lg font-bold text-[#6D0B28]">३. स्नेहचित्रे फोटो गॅलरी Box व फोटोवरील नाव (एकूण Box: ${adminGal.length})</h4>
+                    <p class="text-xs text-[#450518]/75">नवीन फोटो Box जोडण्यासाठी "+ नवीन फोटो Box जोडा" वर क्लिक करा आणि त्यातील फोटो व नाव निवडा.</p>
                   </div>
                   <div class="flex flex-wrap gap-2">
+                    <button type="button" id="adm-add-gallery-box" class="px-4 py-2 rounded-xl bg-[#6D0B28] text-[#F3DF98] border border-[#D4AF37] text-xs font-bold cursor-pointer">
+                      + नवीन फोटो Box जोडा
+                    </button>
                     <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-block">
-                      + गॅलरीतून फोटो जोडा
+                      📂 गॅलरीतून थेट फोटो निवडा
                       <input type="file" id="adm-pick-gallery" accept="image/*" multiple class="hidden" />
                     </label>
-                    ${validGal.length > 0 ? `<button type="button" id="adm-clear-gallery" class="px-3 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">सर्व गॅलरी फोटो काढा</button>` : ''}
+                    ${adminGal.length > 0 ? `<button type="button" id="adm-clear-gallery" class="px-3 py-2 rounded-xl bg-red-700 text-white text-xs font-bold cursor-pointer">सर्व गॅलरी Box काढा</button>` : ''}
                   </div>
                 </div>
-                ${validGal.length > 0 ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  ${validGal.map((p, idx) => `
-                    <div class="p-2.5 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2">
-                      <img src="${p.url}" class="w-full aspect-[3/4] object-cover rounded-lg" />
+                  ${adminGal.map((p, idx) => `
+                    <div class="p-2.5 rounded-xl bg-[#FFF8EE] border border-[#D4AF37] space-y-2 flex flex-col justify-between">
+                      ${p && p.url ? `
+                        <div class="relative aspect-[3/4] rounded-lg overflow-hidden bg-black">
+                          <img src="${p.url}" class="w-full h-full object-cover" />
+                          <span class="absolute top-2 left-2 bg-[#6D0B28] text-[#F3DF98] text-[10px] font-bold px-2 py-0.5 rounded">फोटो Box ${idx + 1}</span>
+                        </div>
+                      ` : `
+                        <label class="aspect-[3/4] rounded-lg border-2 border-dashed border-[#6D0B28] bg-white flex flex-col items-center justify-center text-center p-3 cursor-pointer hover:bg-[#FDF0DC]">
+                          <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#6D0B28] mb-1.5"></i>
+                          <span class="text-xs font-bold text-[#6D0B28]">📷 या Box मध्ये गॅलरीतून फोटो निवडा</span>
+                          <span class="text-[10px] text-[#450518]/70 mt-1">(फोटो Box ${idx + 1})</span>
+                          <input type="file" data-rep-gallery="${idx}" accept="image/*" class="hidden" />
+                        </label>
+                      `}
                       <div>
-                        <label class="text-[10px] font-bold text-[#6D0B28] block mb-0.5">फोटोवरील नाव बदला:</label>
-                        <input type="text" data-cap-gallery="${idx}" value="${p.caption || ''}" placeholder="फोटोवरील नाव / मजकूर" class="w-full px-2 py-1 text-xs rounded border border-[#D4AF37] bg-white" />
+                        <label class="text-[10px] font-bold text-[#6D0B28] block mb-0.5">✏️ फोटोवरील नाव बदला:</label>
+                        <input type="text" data-cap-gallery="${idx}" value="${(p && p.caption) || ''}" placeholder="फोटोवरील नाव / मजकूर" class="w-full px-2 py-1 text-xs rounded border border-[#D4AF37] bg-white" />
                       </div>
-                      <button type="button" data-del-gallery="${idx}" class="w-full py-1 rounded bg-red-700 text-white text-xs font-bold cursor-pointer">काढून टाका</button>
+                      <div class="flex items-center gap-1.5">
+                        <label class="flex-1 py-1.5 px-2 rounded bg-[#6D0B28] text-[#F3DF98] text-[11px] font-bold text-center cursor-pointer">
+                          ${p && p.url ? 'फोटो बदला' : 'फोटो निवडा'}
+                          <input type="file" data-rep-gallery="${idx}" accept="image/*" class="hidden" />
+                        </label>
+                        <button type="button" data-del-gallery="${idx}" class="py-1.5 px-2.5 rounded bg-red-700 text-white text-[11px] font-bold cursor-pointer" title="Box काढून टाका">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </div>
                     </div>
                   `).join('')}
+                  <button type="button" id="adm-add-gallery-card" class="p-4 rounded-xl border-2 border-dashed border-[#6D0B28] bg-[#FFF8EE]/70 hover:bg-[#FDF0DC] flex flex-col items-center justify-center text-center gap-2 min-h-[210px] cursor-pointer">
+                    <span class="w-11 h-11 rounded-full bg-[#6D0B28] text-[#F3DF98] flex items-center justify-center text-lg shadow">
+                      <i class="fa-solid fa-plus"></i>
+                    </span>
+                    <span class="font-bold text-xs text-[#6D0B28]">+ नवीन फोटो Box जोडा</span>
+                    <span class="text-[10px] text-[#450518]/75">नवीन गॅलरी फोटो Box तयार करा</span>
+                  </button>
                 </div>
-                ` : `<p class="text-xs text-[#6D0B28] font-semibold">सध्या गॅलरीत एकही फोटो नाही — पत्रिकेत कोणताही रिकामा बॉक्स दिसणार नाही.</p>`}
               </div>
             </div>
           `;
 
+          // Music Controls Listeners
+          const musicOnBtn = document.getElementById('adm-music-on-btn');
+          if (musicOnBtn) {
+            musicOnBtn.addEventListener('click', () => {
+              WEDDING_CONFIG.showBackgroundMusic = true;
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          }
+          const musicOffBtn = document.getElementById('adm-music-off-btn');
+          if (musicOffBtn) {
+            musicOffBtn.addEventListener('click', () => {
+              WEDDING_CONFIG.showBackgroundMusic = false;
+              stopAudio();
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          }
+          const pickMusicFile = document.getElementById('adm-pick-music-file');
+          if (pickMusicFile) {
+            pickMusicFile.addEventListener('change', async (e) => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              try {
+                const uploadedUrl = await uploadAudioToCloudinary(f);
+                if (isBirthday) {
+                  WEDDING_CONFIG.birthdayMusicUrl = uploadedUrl;
+                  WEDDING_CONFIG.birthdayMusicName = f.name;
+                } else {
+                  WEDDING_CONFIG.musicUrl = uploadedUrl;
+                  WEDDING_CONFIG.musicName = f.name;
+                }
+                WEDDING_CONFIG.showBackgroundMusic = true;
+                if (audioEl) {
+                  audioEl.src = uploadedUrl;
+                  if (isAudioPlaying) audioEl.play().catch(() => {});
+                }
+                renderAdminTabContent();
+                renderInvitationView();
+              } catch (err) {
+                showToast('संगीत अपलोड करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.', false, true);
+              }
+            });
+          }
+          const testMusicBtn = document.getElementById('adm-test-music-btn');
+          if (testMusicBtn) {
+            testMusicBtn.addEventListener('click', () => {
+              if (isAudioPlaying) {
+                stopAudio();
+              } else {
+                WEDDING_CONFIG.showBackgroundMusic = true;
+                startAudio();
+              }
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          }
+          const resetMusicBtn = document.getElementById('adm-reset-music-btn');
+          if (resetMusicBtn) {
+            resetMusicBtn.addEventListener('click', () => {
+              const defaultUrl = 'https://cdn.pixabay.com/download/audio/2022/10/25/audio_243086a076.mp3?filename=indian-classical-flute-shehnai-124008.mp3';
+              if (isBirthday) {
+                WEDDING_CONFIG.birthdayMusicUrl = defaultUrl;
+                WEDDING_CONFIG.birthdayMusicName = 'वाढदिवस आनंद सोहळा संगीत (Default)';
+              } else {
+                WEDDING_CONFIG.musicUrl = defaultUrl;
+                WEDDING_CONFIG.musicName = 'पारंपरिक शहनाई व बासरी धून (Default)';
+              }
+              if (audioEl) audioEl.src = defaultUrl;
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          }
+          const musicUrlInp = document.getElementById('adm-music-url-inp');
+          if (musicUrlInp) {
+            musicUrlInp.addEventListener('input', () => {
+              if (isBirthday) {
+                WEDDING_CONFIG.birthdayMusicUrl = musicUrlInp.value;
+              } else {
+                WEDDING_CONFIG.musicUrl = musicUrlInp.value;
+              }
+              if (audioEl) audioEl.src = musicUrlInp.value;
+            });
+          }
+
+          // Photo Badge Listeners
           const bdayBadgeInp = document.getElementById('adm-bday-photo-badge');
           if (bdayBadgeInp) {
             bdayBadgeInp.addEventListener('input', () => {
@@ -2384,11 +2883,51 @@
             });
           }
 
+          // Add New Photo Box Buttons
+          const addBdaySlideBoxFn = () => {
+            if (!Array.isArray(WEDDING_CONFIG.birthdayPhotos)) WEDDING_CONFIG.birthdayPhotos = [];
+            WEDDING_CONFIG.birthdayPhotos.push({
+              url: '',
+              caption: (cfg.birthdayPersonName || 'वाढदिवस') + ' विशेष क्षण'
+            });
+            renderAdminTabContent();
+          };
+          const addBdaySlideBtn = document.getElementById('adm-add-bday-slide-box');
+          const addBdaySlideCard = document.getElementById('adm-add-bday-slide-card');
+          if (addBdaySlideBtn) addBdaySlideBtn.addEventListener('click', addBdaySlideBoxFn);
+          if (addBdaySlideCard) addBdaySlideCard.addEventListener('click', addBdaySlideBoxFn);
+
+          const addCoupleBoxFn = () => {
+            if (!Array.isArray(WEDDING_CONFIG.couplePhotos)) WEDDING_CONFIG.couplePhotos = [];
+            WEDDING_CONFIG.couplePhotos.push({
+              url: '',
+              caption: (cfg.groomName || 'वर') + ' आणि ' + (cfg.brideName || 'वधू')
+            });
+            renderAdminTabContent();
+          };
+          const addCoupleBtn = document.getElementById('adm-add-couple-box');
+          const addCoupleCard = document.getElementById('adm-add-couple-card');
+          if (addCoupleBtn) addCoupleBtn.addEventListener('click', addCoupleBoxFn);
+          if (addCoupleCard) addCoupleCard.addEventListener('click', addCoupleBoxFn);
+
+          const addGalleryBoxFn = () => {
+            if (!Array.isArray(WEDDING_CONFIG.galleryImages)) WEDDING_CONFIG.galleryImages = [];
+            WEDDING_CONFIG.galleryImages.push({
+              url: '',
+              caption: isBirthday ? ((cfg.birthdayPersonName || 'वाढदिवस') + ' आनंद क्षण') : 'शाही विवाह सोहळा क्षण'
+            });
+            renderAdminTabContent();
+          };
+          const addGalBtn = document.getElementById('adm-add-gallery-box');
+          const addGalCard = document.getElementById('adm-add-gallery-card');
+          if (addGalBtn) addGalBtn.addEventListener('click', addGalleryBoxFn);
+          if (addGalCard) addGalCard.addEventListener('click', addGalleryBoxFn);
+
+          // Caption Inputs
           container.querySelectorAll('[data-cap-bday-slide]').forEach(inp => {
             inp.addEventListener('input', () => {
               const i = Number(inp.getAttribute('data-cap-bday-slide'));
-              WEDDING_CONFIG.birthdayPhotos = (WEDDING_CONFIG.birthdayPhotos || []).filter(p => p && p.url && String(p.url).trim() !== '');
-              if (WEDDING_CONFIG.birthdayPhotos[i]) {
+              if (WEDDING_CONFIG.birthdayPhotos && WEDDING_CONFIG.birthdayPhotos[i]) {
                 WEDDING_CONFIG.birthdayPhotos[i].caption = inp.value;
                 renderInvitationView();
               }
@@ -2397,8 +2936,7 @@
           container.querySelectorAll('[data-cap-couple]').forEach(inp => {
             inp.addEventListener('input', () => {
               const i = Number(inp.getAttribute('data-cap-couple'));
-              WEDDING_CONFIG.couplePhotos = (WEDDING_CONFIG.couplePhotos || []).filter(p => p && p.url && String(p.url).trim() !== '');
-              if (WEDDING_CONFIG.couplePhotos[i]) {
+              if (WEDDING_CONFIG.couplePhotos && WEDDING_CONFIG.couplePhotos[i]) {
                 WEDDING_CONFIG.couplePhotos[i].caption = inp.value;
                 renderInvitationView();
               }
@@ -2407,24 +2945,67 @@
           container.querySelectorAll('[data-cap-gallery]').forEach(inp => {
             inp.addEventListener('input', () => {
               const i = Number(inp.getAttribute('data-cap-gallery'));
-              WEDDING_CONFIG.galleryImages = (WEDDING_CONFIG.galleryImages || []).filter(p => p && p.url && String(p.url).trim() !== '');
-              if (WEDDING_CONFIG.galleryImages[i]) {
+              if (WEDDING_CONFIG.galleryImages && WEDDING_CONFIG.galleryImages[i]) {
                 WEDDING_CONFIG.galleryImages[i].caption = inp.value;
                 renderInvitationView();
               }
             });
           });
 
-          const bdayMainInput = document.getElementById('adm-pick-bday-main');
-          if (bdayMainInput) {
-            bdayMainInput.addEventListener('change', async (e) => {
-              const f = e.target.files[0];
+          // Individual Box Photo Pick/Replace Listeners
+          container.querySelectorAll('[data-rep-bday-slide]').forEach(inp => {
+            inp.addEventListener('change', async (e) => {
+              const f = e.target.files && e.target.files[0];
               if (!f) return;
-              WEDDING_CONFIG.birthdayMainPhoto = await uploadToCloudinary(f);
+              const i = Number(inp.getAttribute('data-rep-bday-slide'));
+              const url = await uploadToCloudinary(f);
+              if (WEDDING_CONFIG.birthdayPhotos && WEDDING_CONFIG.birthdayPhotos[i]) {
+                WEDDING_CONFIG.birthdayPhotos[i].url = url;
+              }
               renderAdminTabContent();
               renderInvitationView();
             });
-          }
+          });
+          container.querySelectorAll('[data-rep-couple]').forEach(inp => {
+            inp.addEventListener('change', async (e) => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const i = Number(inp.getAttribute('data-rep-couple'));
+              const url = await uploadToCloudinary(f);
+              if (WEDDING_CONFIG.couplePhotos && WEDDING_CONFIG.couplePhotos[i]) {
+                WEDDING_CONFIG.couplePhotos[i].url = url;
+              }
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          });
+          container.querySelectorAll('[data-rep-gallery]').forEach(inp => {
+            inp.addEventListener('change', async (e) => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const i = Number(inp.getAttribute('data-rep-gallery'));
+              const url = await uploadToCloudinary(f);
+              if (WEDDING_CONFIG.galleryImages && WEDDING_CONFIG.galleryImages[i]) {
+                WEDDING_CONFIG.galleryImages[i].url = url;
+              }
+              renderAdminTabContent();
+              renderInvitationView();
+            });
+          });
+
+          // Main Portrait Pickers
+          ['adm-pick-bday-main', 'adm-pick-bday-main-empty'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+              el.addEventListener('change', async (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                WEDDING_CONFIG.birthdayMainPhoto = await uploadToCloudinary(f);
+                renderAdminTabContent();
+                renderInvitationView();
+              });
+            }
+          });
           const delBdayMain = document.getElementById('adm-del-bday-main');
           if (delBdayMain) {
             delBdayMain.addEventListener('click', () => {
@@ -2440,7 +3021,7 @@
               if (!Array.isArray(WEDDING_CONFIG.birthdayPhotos)) WEDDING_CONFIG.birthdayPhotos = [];
               for (const f of files) {
                 const url = await uploadToCloudinary(f);
-                WEDDING_CONFIG.birthdayPhotos.unshift({ url, caption: (cfg.birthdayPersonName || 'वाढदिवस') + ' विशेष क्षण' });
+                WEDDING_CONFIG.birthdayPhotos.push({ url, caption: (cfg.birthdayPersonName || 'वाढदिवस') + ' विशेष क्षण' });
               }
               renderAdminTabContent();
               renderInvitationView();
@@ -2448,23 +3029,24 @@
           }
           container.querySelectorAll('[data-del-bday-slide]').forEach(btn => {
             btn.addEventListener('click', () => {
-              WEDDING_CONFIG.birthdayPhotos = (WEDDING_CONFIG.birthdayPhotos || []).filter(p => p && p.url && String(p.url).trim() !== '');
               WEDDING_CONFIG.birthdayPhotos.splice(Number(btn.getAttribute('data-del-bday-slide')), 1);
               renderAdminTabContent();
               renderInvitationView();
             });
           });
 
-          const groomInput = document.getElementById('adm-pick-groom');
-          if (groomInput) {
-            groomInput.addEventListener('change', async (e) => {
-              const f = e.target.files[0];
-              if (!f) return;
-              WEDDING_CONFIG.groomPhoto = await uploadToCloudinary(f);
-              renderAdminTabContent();
-              renderInvitationView();
-            });
-          }
+          ['adm-pick-groom', 'adm-pick-groom-empty'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+              el.addEventListener('change', async (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                WEDDING_CONFIG.groomPhoto = await uploadToCloudinary(f);
+                renderAdminTabContent();
+                renderInvitationView();
+              });
+            }
+          });
           const delGroom = document.getElementById('adm-del-groom');
           if (delGroom) {
             delGroom.addEventListener('click', () => {
@@ -2473,16 +3055,18 @@
               renderInvitationView();
             });
           }
-          const brideInput = document.getElementById('adm-pick-bride');
-          if (brideInput) {
-            brideInput.addEventListener('change', async (e) => {
-              const f = e.target.files[0];
-              if (!f) return;
-              WEDDING_CONFIG.bridePhoto = await uploadToCloudinary(f);
-              renderAdminTabContent();
-              renderInvitationView();
-            });
-          }
+          ['adm-pick-bride', 'adm-pick-bride-empty'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+              el.addEventListener('change', async (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                WEDDING_CONFIG.bridePhoto = await uploadToCloudinary(f);
+                renderAdminTabContent();
+                renderInvitationView();
+              });
+            }
+          });
           const delBride = document.getElementById('adm-del-bride');
           if (delBride) {
             delBride.addEventListener('click', () => {
@@ -2497,7 +3081,7 @@
               const files = Array.from(e.target.files || []);
               for (const f of files) {
                 const url = await uploadToCloudinary(f);
-                WEDDING_CONFIG.couplePhotos.unshift({ url, caption: cfg.groomName + ' आणि ' + cfg.brideName });
+                WEDDING_CONFIG.couplePhotos.push({ url, caption: cfg.groomName + ' आणि ' + cfg.brideName });
               }
               renderAdminTabContent();
               renderInvitationView();
@@ -2509,7 +3093,7 @@
               const files = Array.from(e.target.files || []);
               for (const f of files) {
                 const url = await uploadToCloudinary(f);
-                WEDDING_CONFIG.galleryImages.unshift({ url, caption: isBirthday ? ((cfg.birthdayPersonName || 'वाढदिवस') + ' आनंद क्षण') : 'शाही विवाह सोहळा क्षण' });
+                WEDDING_CONFIG.galleryImages.push({ url, caption: isBirthday ? ((cfg.birthdayPersonName || 'वाढदिवस') + ' आनंद क्षण') : 'शाही विवाह सोहळा क्षण' });
               }
               renderAdminTabContent();
               renderInvitationView();
@@ -2525,7 +3109,6 @@
           }
           container.querySelectorAll('[data-del-couple]').forEach(btn => {
             btn.addEventListener('click', () => {
-              WEDDING_CONFIG.couplePhotos = (WEDDING_CONFIG.couplePhotos || []).filter(p => p && p.url && String(p.url).trim() !== '');
               WEDDING_CONFIG.couplePhotos.splice(Number(btn.getAttribute('data-del-couple')), 1);
               renderAdminTabContent();
               renderInvitationView();
@@ -2533,7 +3116,6 @@
           });
           container.querySelectorAll('[data-del-gallery]').forEach(btn => {
             btn.addEventListener('click', () => {
-              WEDDING_CONFIG.galleryImages = (WEDDING_CONFIG.galleryImages || []).filter(p => p && p.url && String(p.url).trim() !== '');
               WEDDING_CONFIG.galleryImages.splice(Number(btn.getAttribute('data-del-gallery')), 1);
               renderAdminTabContent();
               renderInvitationView();
